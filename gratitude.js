@@ -26,8 +26,22 @@
       highlight: 'Jazakum Allahou Khayra Al Jazae.',
       author: 'Nadia Olfa Kebaier',
       role: 'Founder & Chair, Board of Directors'
+    },
+    {
+      day: 2,
+      // Letter layout: opening / greeting / paragraphs / closing (no "Thank you" heading)
+      opening: 'Bismillah · Assalamu alaikum wa rahmatullahi wa barakatuh',
+      greeting: 'Dear Everpeace Companionship volunteers,',
+      paragraphs: [
+        'May Allah reward each of you immensely for the kindness, compassion, and time you dedicate to visiting our Ottawa Muslim seniors.',
+        'Your visits are more than moments of companionship. They remind our seniors that they are valued, remembered, and never forgotten. Offering your time can brighten someone’s day and ease the loneliness of their heart. Caring for our elders is an act of honor and a reflection of beautiful Islamic character.',
+        'May Allah accept your efforts as worship, place barakah in your time, and reward you for every smile you bring and every heart you touch. May your kindness weigh heavy on your scale of good deeds, and may Allah always be pleased with you.'
+      ],
+      closing: 'Ameen · Jazak Allahu Khayran',
+      author: 'Sr. Lorin Soultan',
+      role: 'Director, Board of Directors'
     }
-    // { day: 2, text: '…', author: '…', role: '…' },
+    // { day: 3, text: '…', author: '…', role: '…' },
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
 
@@ -94,10 +108,12 @@
   '.epg-merci{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;color:#CDAE74;margin:2px 0 14px}' +
   '.epg-quote{font-style:normal;font-weight:500;font-size:19px;line-height:1.7;letter-spacing:.005em;margin:0;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6);max-width:62ch}' +
   '.epg-quote em{font-style:italic;color:#E2C68E;font-weight:500}' +
+  '.epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:21px;line-height:1.35;color:#E2C68E;margin:12px 0 8px}' +
+  '.epg-letter p{margin:0 0 10px;font-size:17px;line-height:1.65;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6);max-width:66ch}' +
   '.epg-sign{font-family:"Great Vibes",cursive;font-size:34px;color:#CDAE74;margin:12px 0 0;line-height:1.1}' +
   '.epg-role{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#C9CCD6;margin-top:4px}' +
   '.epg-stack .epg-msg{grid-template-columns:1fr}.epg-stack .epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-stack .epg-body{padding:18px 2px 0}.epg-stack .epg-card{padding:16px}.epg-stack .epg-frame{padding:26px 16px 18px}' +
-  '@media (max-width:620px){.epg-quote{font-size:17.5px;line-height:1.65}.epg-card{padding:16px}.epg-frame{padding:26px 16px 18px}.epg-msg{grid-template-columns:1fr}.epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-body{padding:18px 2px 0}.epg-num{font-size:46px}}';
+  '@media (max-width:620px){.epg-quote{font-size:17.5px;line-height:1.65}.epg-letter p{font-size:16.5px}.epg-card{padding:16px}.epg-frame{padding:26px 16px 18px}.epg-msg{grid-template-columns:1fr}.epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-body{padding:18px 2px 0}.epg-num{font-size:46px}}';
 
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0z"/></svg>';
   function frame(inner) {
@@ -134,9 +150,14 @@
       '</div>' +
       '<div class="epg-body">' +
         '<div class="epg-kicker">International Volunteer Day · 5 December</div>' +
-        '<div class="epg-thanks">Thank you</div>' +
-        '<div class="epg-merci" lang="fr">Merci</div>' +
-        '<p class="epg-quote">“' + esc(m.text) + (m.highlight ? ' <em>' + esc(m.highlight) + '</em>' : '') + '”</p>' +
+        (m.paragraphs
+          ? (m.opening ? '<div class="epg-open">' + esc(m.opening) + '</div>' : '') +
+            '<div class="epg-letter">' + (m.greeting ? '<p>' + esc(m.greeting) + '</p>' : '') +
+              m.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+            (m.closing ? '<div class="epg-open">' + esc(m.closing) + '</div>' : '')
+          : '<div class="epg-thanks">Thank you</div>' +
+            '<div class="epg-merci" lang="fr">Merci</div>' +
+            '<p class="epg-quote">“' + esc(m.text) + (m.highlight ? ' <em>' + esc(m.highlight) + '</em>' : '') + '”</p>') +
         '<div class="epg-sign">— ' + esc(m.author) + '</div>' +
         (m.role ? '<div class="epg-role">' + esc(m.role) + '</div>' : '') +
       '</div></div>');
