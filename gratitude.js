@@ -40,8 +40,15 @@
       closing: 'Ameen · Jazak Allahu Khayran',
       author: 'Sr. Lorin Soultan',
       role: 'Director, Board of Directors'
+    },
+    {
+      day: 3,
+      text: 'Time is the most precious gift, and you give it to those who need it most. Thank you for bringing comfort, dignity and companionship to our seniors.',
+      highlight: 'May Allah reward you abundantly.',
+      author: 'Br. Naeem Ahmed',
+      role: 'Director, Board of Directors'
     }
-    // { day: 3, text: '…', author: '…', role: '…' },
+    // { day: 4, text: '…', author: '…', role: '…' },
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
 
