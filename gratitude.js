@@ -47,8 +47,23 @@
       highlight: 'May Allah reward you abundantly.',
       author: 'Br. Naeem Ahmed',
       role: 'Director, Board of Directors'
+    },
+    {
+      day: 4,
+      from: '16:20',   // goes up at Maghrib (Ottawa sunset ≈ 4:21 PM on 30 Nov); Day 3 stays until then
+      opening: 'Alhamdulillah Who brought us together in His obedience.',
+      paragraphs: [
+        { text: 'الحمد لله الذي جمعنا على طاعته.', style: 'arabic' },
+        'Jazakum Allahu khayran to each of you for giving so generously of your time, even with all that you already carry.',
+        { text: 'Allah says in a hadith qudsi, “My love is due to those who visit one another for My sake.”', style: 'italic' },
+        { text: 'قال اللهُ عزَّ وجلَّ: وجبت محبتي للمتحابِّين فيَّ، والمتجالسين فيَّ، والمتزاورين فيَّ، والمتباذلين فيَّ.', style: 'arabic' },
+        'And what a beautiful thing it is to seek His pleasure by visiting someone who is ill or elderly, when only Allah knows what that visit may have eased in their heart.',
+        { text: 'Bi fadhli Lah, you made these visits possible.', goldTail: 'May He accept every effort you made, give you strength to continue doing good, and make every step you took to someone’s door a step closer to Jannah ♥' }
+      ],
+      author: 'Sr. Ryma Iskounene',
+      role: 'Director, Board of Directors'
     }
-    // { day: 4, text: '…', author: '…', role: '…' },
+    // { day: 5, text: '…', author: '…', role: '…' },
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
 
@@ -65,6 +80,10 @@
       var d = new Date();
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
+  }
+  function ottawaTime() {
+    try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/^24/, '00'); }
+    catch (e) { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   }
   function addDays(iso, n) {
     var a = iso.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n));
@@ -117,6 +136,9 @@
   '.epg-quote em{font-style:italic;color:#E2C68E;font-weight:500}' +
   '.epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:21px;line-height:1.35;color:#E2C68E;margin:12px 0 8px}' +
   '.epg-letter p{margin:0 0 10px;font-size:17px;line-height:1.65;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6);max-width:66ch}' +
+  '.epg-letter p.epg-ar{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:20px;line-height:1.8;text-align:right;color:#E2C68E;max-width:none}' +
+  '.epg-letter p.epg-it{font-style:italic}' +
+  '.epg-letter .epg-gold{color:#E2C68E}' +
   '.epg-sign{font-family:"Great Vibes",cursive;font-size:34px;color:#CDAE74;margin:12px 0 0;line-height:1.1}' +
   '.epg-role{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#C9CCD6;margin-top:4px}' +
   '.epg-stack .epg-msg{grid-template-columns:1fr}.epg-stack .epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-stack .epg-body{padding:18px 2px 0}.epg-stack .epg-card{padding:16px}.epg-stack .epg-frame{padding:26px 16px 18px}' +
@@ -160,7 +182,7 @@
         (m.paragraphs
           ? (m.opening ? '<div class="epg-open">' + esc(m.opening) + '</div>' : '') +
             '<div class="epg-letter">' + (m.greeting ? '<p>' + esc(m.greeting) + '</p>' : '') +
-              m.paragraphs.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+              m.paragraphs.map(function (t) { if (typeof t === 'string') return '<p>' + esc(t) + '</p>'; if (t.style === 'arabic') return '<p class="epg-ar" lang="ar" dir="rtl">' + esc(t.text) + '</p>'; return '<p' + (t.style === 'italic' ? ' class="epg-it"' : '') + '>' + esc(t.text) + (t.goldTail ? ' <span class="epg-gold">' + esc(t.goldTail) + '</span>' : '') + '</p>'; }).join('') + '</div>' +
             (m.closing ? '<div class="epg-open">' + esc(m.closing) + '</div>' : '')
           : '<div class="epg-thanks">Thank you</div>' +
             '<div class="epg-merci" lang="fr">Merci</div>' +
@@ -178,11 +200,12 @@
     if (today < START || today > END) { box.innerHTML = ''; box.style.display = 'none'; if (wrap) wrap.style.display = 'none'; return; }
     if (wrap) wrap.style.display = '';
     var mode = box.getAttribute('data-mode') || 'portal';
-    var n = dayIndex(today), shown = [];
+    var n = dayIndex(today), now = ottawaTime(), shown = [];
+    var isLive = function (m) { return m.day < n || (m.day === n && (!m.from || now >= m.from)); };
     if (mode === 'website') {
-      shown = MESSAGES.filter(function (m) { return m.website && m.day <= n; });
+      shown = MESSAGES.filter(function (m) { return m.website && isLive(m); });
     } else {
-      var avail = MESSAGES.filter(function (m) { return m.day <= n; }).sort(function (x, y) { return y.day - x.day; });
+      var avail = MESSAGES.filter(isLive).sort(function (x, y) { return y.day - x.day; });
       if (avail.length) shown = [avail[0]];
     }
     if (!document.getElementById('epg-style')) {
@@ -197,5 +220,10 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
   // Roll over to the next message at midnight without a reload
-  setInterval(function () { var b = document.getElementById('ep-gratitude'); if (b && b.dataset.day !== ottawaToday()) { b.dataset.day = ottawaToday(); render(); } }, 60000);
+  setInterval(function () {
+    var b = document.getElementById('ep-gratitude'); if (!b) return;
+    var t = ottawaToday(), n = dayIndex(t), now = ottawaTime();
+    var key = t + '|' + MESSAGES.filter(function (m) { return m.day < n || (m.day === n && (!m.from || now >= m.from)); }).length;
+    if (b.dataset.key !== key) { b.dataset.key = key; render(); }
+  }, 60000);
 })();

@@ -206,7 +206,7 @@ EMAILJS_TEMPLATE_ID = ''
 
 ### Ten messages of gratitude (27 Nov – 6 Dec 2026)
 - `gratitude.js` (+ `images/logo-gold-champagne.png`) renders the navy/gold cover card + message cards. Portal: `<div id="ep-gratitude" data-mode="portal">` under the greeting on the main screen → cover + TODAY's message (message N on day N = Nov 26 + N; if missing, the latest earlier one). Website (everpeacecompanionship.github.io, index.html + fr.html, section `data-epg-wrap` before #about, loads this file by absolute URL) → cover + messages with `website: true` (Nadia's day 1; the general EC team message is added on Dec 5).
-- Nadia sends each day's message: add `{ day, text, author, role }` (short quote card) or `{ day, opening, greeting, paragraphs[], closing, author, role }` (letter card) to `MESSAGES`, bump `gratitude.js?v=` in the portal and website. Everything hides itself after Dec 6 (Ottawa time).
+- Nadia sends each day's message: add `{ day, text, author, role }` (short quote card) or `{ day, opening, greeting, paragraphs[], closing, author, role }` (letter card) to `MESSAGES` (paragraph items can be `{ text, style: "arabic"|"italic", goldTail }`; optional `from: "HH:MM"` = release time that day, Ottawa time, e.g. Maghrib — the previous message stays until then), bump `gratitude.js?v=` in the portal and website. Everything hides itself after Dec 6 (Ottawa time).
 
 ### Bilingual (EN / FR)
 - Toggle button in header switches all UI text
