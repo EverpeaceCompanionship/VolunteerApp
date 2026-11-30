@@ -157,7 +157,7 @@
   '.epg-dots10{display:flex;gap:5px}.epg-dots10 i{display:block;width:7px;height:7px;transform:rotate(45deg);border:1px solid #CDAE74}.epg-dots10 i.on{background:#CDAE74}.epg-dots10 i.now{background:#E2C68E;box-shadow:0 0 0 3px rgba(226,198,142,.25);animation:epg-pulse 2.4s ease-in-out infinite}' +
   '@keyframes epg-pulse{0%,100%{box-shadow:0 0 0 2px rgba(226,198,142,.15)}50%{box-shadow:0 0 0 5px rgba(226,198,142,.3)}}' +
   '.epg-stage{display:grid}' +
-  '.epg-slide{grid-area:1/1;display:grid;grid-template-columns:150px 1fr;gap:0 26px;align-items:center;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .7s ease,transform .7s ease,visibility 0s linear .7s}' +
+  '.epg-slide{grid-area:1/1;display:grid;grid-template-columns:180px 1fr;gap:0 28px;align-items:center;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .7s ease,transform .7s ease,visibility 0s linear .7s}' +
   '.epg-slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .7s ease,visibility 0s}' +
   '.epg-badge{text-align:center;padding-right:22px;border-right:1px solid rgba(205,174,116,.4);align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}' +
   '.epg-logo{display:block;width:84px;height:auto;margin:0 auto 6px}' +
@@ -174,7 +174,7 @@
   '.epg-clip.cut{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}' +
   '.epg-clip.open{max-height:none;-webkit-mask-image:none;mask-image:none}' +
   '.epg-clip p{margin:0 0 12px;font-size:19.5px;line-height:1.7;font-weight:500;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.7);max-width:68ch}' +
-  '.epg-clip .epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;line-height:1.4;font-weight:600;color:#EFD9A8}' +
+  '.epg-clip .epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;line-height:1.4;font-weight:400;color:#EFD9A8}' +
   '.epg-clip p.epg-ar{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:22px;line-height:1.9;text-align:right;color:#EFD9A8;max-width:none}' +
   '.epg-clip p.epg-it{font-style:italic}.epg-clip .epg-gold,.epg-clip em{color:#EFD9A8;font-style:italic}' +
   '.epg-more{background:none;border:0;padding:4px 0;margin:0;font:inherit;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#CDAE74;cursor:pointer;min-height:32px}' +
@@ -194,6 +194,7 @@
   '.epg-prog i.run{animation:epg-prog linear forwards}' +
   '@keyframes epg-prog{from{width:0}to{width:100%}}' +
   '.epg-motto{text-align:center;font-style:italic;font-size:13.5px;color:#E4E6EC;margin-top:10px}' +
+  '.epg-wide{position:relative;width:min(1000px,calc(100vw - 32px));margin-left:calc((100% - min(1000px,calc(100vw - 32px))) / 2)}' +
   '.epg-stack .epg-slide,.epg-narrow .epg-slide{grid-template-columns:1fr}' +
   '.epg-stack .epg-badge,.epg-narrow .epg-badge{border-right:0;border-bottom:1px solid rgba(205,174,116,.4);padding:0 0 12px;margin-bottom:14px;flex-direction:row;flex-wrap:wrap;gap:4px 12px}' +
   '.epg-stack .epg-badge .epg-logo,.epg-narrow .epg-badge .epg-logo{width:56px;margin:0}' +
@@ -266,7 +267,7 @@
     if (!document.getElementById('epg-style')) {
       var st = document.createElement('style'); st.id = 'epg-style'; st.textContent = CSS; document.head.appendChild(st);
     }
-    box.className = 'epg' + (mode === 'portal' ? ' epg-stack' : '');
+    box.className = 'epg' + (mode === 'portal' ? ' epg-wide' : '');
     box.setAttribute('role', 'region');
     box.setAttribute('aria-roledescription', L === 'fr' ? 'carrousel' : 'carousel');
     box.setAttribute('aria-label', S.region);
