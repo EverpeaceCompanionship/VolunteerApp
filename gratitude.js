@@ -1,22 +1,26 @@
 /* ============================================================
-   Ten messages of gratitude — International Volunteer Day 2026
-   Shared by the Volunteer Portal and the public website.
+   Ten days of gratitude — International Volunteer Day 2026
+   Animated banner shared by the Volunteer Portal and the website.
 
    • Shown from START to END (Ottawa time), then hides itself.
-   • Portal  (data-mode="portal"):  the cover + TODAY's message
-     (message N on day N; if a day's message isn't in yet, the
-     latest earlier one stays up).
-   • Website (data-mode="website"): the cover + the messages marked
-     `website: true` (Nadia's message and the general team message).
+   • Slides: an introduction that explains the celebration, then
+     the messages. Auto-advances, pauses on hover/focus, has
+     previous/next/pause controls, swipe on phones, and stays
+     still for people who prefer reduced motion.
+   • Portal  (data-mode="portal"):  every message released so far,
+     today's first (message N on day N; optional `from: "HH:MM"`).
+   • Website (data-mode="website"): only messages marked
+     `website: true` (Nadia's, and the general team message on 5 Dec).
+   • Language: data-lang on the box, else the portal's EN/FR toggle,
+     else <html lang>. Messages stay as their authors wrote them.
 
-   To add a message: add an entry to MESSAGES with its `day` (1–10).
-   Text is shown exactly as written. No personal data here — this
-   file is public.
+   No personal data here — this file is public.
    ============================================================ */
 (function () {
   var START = '2026-11-27';        // day 1
   var END   = '2026-12-06';        // last day shown (day 10)
   var TOTAL = 10;
+  var SLIDE_MS = 10000;
 
   var MESSAGES = [
     {
@@ -67,9 +71,34 @@
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
 
-  var MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var MONTHS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-  var DAYS_FR   = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var STR = {
+    en: {
+      kicker: 'Ten days of gratitude',
+      title: 'Celebrating our volunteers',
+      intro: 'From November 27 to December 6, leading up to International Volunteer Day, Everpeace Companionship is celebrating its volunteers. They are dear to us, truly members of our family, who give their precious time to help break the isolation and loneliness of our Muslim seniors, always with the utmost respect.',
+      who: 'Each day, a member of our Board of Directors or Advisory Committee shares a message of thanks.',
+      dates: '27 November – 6 December 2026',
+      day: 'Day', of: 'of', message: 'Message',
+      thanks: 'Thank you', prev: 'Previous', next: 'Next', pause: 'Pause', play: 'Play',
+      more: 'Read the full message', less: 'Show less', slide: 'Slide', region: 'Ten days of gratitude for our volunteers',
+      ivd: 'International Volunteer Day · 5 December'
+    },
+    fr: {
+      kicker: 'Dix jours de gratitude',
+      title: 'Nous célébrons nos bénévoles',
+      intro: 'Du 27 novembre au 6 décembre, à l’approche de la Journée internationale des bénévoles, Everpeace Companionship célèbre ses bénévoles. Ils nous sont très chers, de véritables membres de notre famille, qui offrent leur temps précieux pour aider à briser l’isolement et la solitude de nos aînés musulmans, toujours avec le plus grand respect.',
+      who: 'Chaque jour, un membre de notre conseil d’administration ou de notre comité consultatif partage un message de remerciement.',
+      dates: '27 novembre – 6 décembre 2026',
+      day: 'Jour', of: 'sur', message: 'Message',
+      thanks: 'Merci', prev: 'Précédent', next: 'Suivant', pause: 'Pause', play: 'Lecture',
+      more: 'Lire le message complet', less: 'Réduire', slide: 'Diapositive', region: 'Dix jours de gratitude pour nos bénévoles',
+      ivd: 'Journée internationale des bénévoles · 5 décembre'
+    }
+  };
+  var MONTHS = { en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+                 fr: ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'] };
+  var WEEKDAYS = { en: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+                   fr: ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'] };
 
   function ottawaToday() {
     try {
@@ -96,6 +125,15 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
+  function liveFilter(n, now) { return function (m) { return m.day < n || (m.day === n && (!m.from || now >= m.from)); }; }
+  function langOf(box) {
+    var l = box.getAttribute('data-lang');
+    if (!l) { try { if (typeof currentLang !== 'undefined') l = currentLang; } catch (e) {} }
+    if (!l) l = (document.documentElement.lang || 'en').slice(0, 2);
+    return l === 'fr' ? 'fr' : 'en';
+  }
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
   var base = (function () {
     var s = document.currentScript && document.currentScript.src;
@@ -104,126 +142,227 @@
   var LOGO = base + 'images/logo-gold-champagne.png';
 
   var CSS = '' +
-  '.epg{display:flex;flex-direction:column;gap:18px;margin:0 0 22px;font-family:"EB Garamond",Georgia,serif}' +
-  '.epg-card{position:relative;background:radial-gradient(ellipse at 50% 32%,#123068 0%,#0A2150 28%,#051635 62%,#030E24 100%);color:#FBF7EE;border-radius:10px;padding:26px;box-shadow:0 1px 2px rgba(5,22,53,.08),0 18px 40px -26px rgba(5,22,53,.6);overflow:hidden}' +
-  '.epg-frame{position:relative;border:1px solid rgba(205,174,116,.55);outline:1px solid rgba(205,174,116,.35);outline-offset:4px;border-radius:2px;padding:34px 28px 22px}' +
-  '.epg-star{position:absolute;width:12px;height:12px;color:#CDAE74}' +
-  '.epg-star.tl{top:-11px;left:-11px}.epg-star.tr{top:-11px;right:-11px}.epg-star.bl{bottom:-11px;left:-11px}.epg-star.br{bottom:-11px;right:-11px}' +
-  '.epg-logo{display:block;width:96px;height:auto;margin:0 auto}' +
-  '.epg-kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#CDAE74;font-weight:500}' +
-  '.epg-cover{text-align:center}' +
-  '.epg-cover .epg-kicker{margin:16px 0 14px}' +
-  '.epg-h1{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(34px,6.2vw,62px);line-height:1.02;margin:0;color:#FBF7EE}' +
-  '.epg-h1fr{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,3vw,28px);color:#CDAE74;margin:4px 0 16px}' +
-  '.epg-occ{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:#FBF7EE}' +
-  '.epg-occfr{font-style:italic;font-size:14px;color:#C9CCD6;margin:2px 0 14px}' +
-  '.epg-dates{font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:#CDAE74;font-weight:600}' +
-  '.epg-motto{text-align:center;font-style:italic;font-size:12px;color:#C9CCD6;margin-top:26px}' +
-  '.epg-msg{display:grid;grid-template-columns:minmax(170px,32%) 1fr;gap:0}' +
-  '.epg-side{text-align:center;padding:8px 22px 8px 4px;border-right:1px solid rgba(205,174,116,.45);display:flex;flex-direction:column;align-items:center;justify-content:center}' +
-  '.epg-side .epg-kicker{font-size:11.5px;letter-spacing:.28em;margin-top:12px;line-height:1.5}' +
-  '.epg-dia{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.epg-dia i{display:block;width:30px;height:1px;background:rgba(205,174,116,.6)}.epg-dia b{display:block;width:5px;height:5px;background:#CDAE74;transform:rotate(45deg)}' +
-  '.epg-num{font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;line-height:1;color:#CDAE74;font-weight:500}' +
-  '.epg-month{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin-top:4px}' +
-  '.epg-dayfr{font-style:italic;font-size:14px;color:#C9CCD6;margin-top:2px}' +
-  '.epg-count{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#CDAE74;margin-top:14px}' +
-  '.epg-countfr{font-style:italic;font-size:12.5px;color:#C9CCD6}' +
-  '.epg-body{padding:8px 6px 8px 30px;display:flex;flex-direction:column;justify-content:center}' +
-  '.epg-body .epg-kicker{font-size:11.5px;letter-spacing:.24em}' +
-  '.epg-thanks{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(40px,5.4vw,56px);line-height:1;margin:12px 0 0}' +
-  '.epg-merci{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;color:#CDAE74;margin:2px 0 14px}' +
-  '.epg-quote{font-style:normal;font-weight:500;font-size:19px;line-height:1.7;letter-spacing:.005em;margin:0;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6);max-width:62ch}' +
-  '.epg-quote em{font-style:italic;color:#E2C68E;font-weight:500}' +
-  '.epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:21px;line-height:1.35;color:#E2C68E;margin:12px 0 8px}' +
-  '.epg-letter p{margin:0 0 10px;font-size:17px;line-height:1.65;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6);max-width:66ch}' +
-  '.epg-letter p.epg-ar{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:20px;line-height:1.8;text-align:right;color:#E2C68E;max-width:none}' +
-  '.epg-letter p.epg-it{font-style:italic}' +
-  '.epg-letter .epg-gold{color:#E2C68E}' +
-  '.epg-sign{font-family:"Great Vibes",cursive;font-size:34px;color:#CDAE74;margin:12px 0 0;line-height:1.1}' +
-  '.epg-role{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#C9CCD6;margin-top:4px}' +
-  '.epg-stack .epg-msg{grid-template-columns:1fr}.epg-stack .epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-stack .epg-body{padding:18px 2px 0}.epg-stack .epg-card{padding:16px}.epg-stack .epg-frame{padding:26px 16px 18px}' +
-  '@media (max-width:620px){.epg-quote{font-size:17.5px;line-height:1.65}.epg-letter p{font-size:16.5px}.epg-card{padding:16px}.epg-frame{padding:26px 16px 18px}.epg-msg{grid-template-columns:1fr}.epg-side{border-right:0;border-bottom:1px solid rgba(205,174,116,.45);padding:0 0 18px}.epg-body{padding:18px 2px 0}.epg-num{font-size:46px}}';
+  '.epg{margin:0 0 22px;font-family:"EB Garamond",Georgia,serif}' +
+  '.epg-banner{position:relative;background:radial-gradient(ellipse at 22% 30%,#123068 0%,#0A2150 30%,#051635 64%,#030E24 100%);color:#FBF7EE;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(5,22,53,.08),0 18px 40px -26px rgba(5,22,53,.6);overflow:hidden}' +
+  '.epg-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,transparent 40%,rgba(226,198,142,.10) 50%,transparent 60%,transparent 100%);background-size:250% 100%;animation:epg-sheen 9s ease-in-out infinite;pointer-events:none}' +
+  '@keyframes epg-sheen{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}' +
+  '.epg-frame{position:relative;border:1px solid rgba(205,174,116,.55);outline:1px solid rgba(205,174,116,.3);outline-offset:4px;border-radius:2px;padding:18px 26px 16px}' +
+  '.epg-star{position:absolute;width:12px;height:12px;color:#CDAE74;animation:epg-twinkle 4s ease-in-out infinite}' +
+  '.epg-star svg{display:block;width:100%;height:100%}' +
+  '.epg-star.tl{top:-11px;left:-11px}.epg-star.tr{top:-11px;right:-11px;animation-delay:1s}.epg-star.bl{bottom:-11px;left:-11px;animation-delay:2s}.epg-star.br{bottom:-11px;right:-11px;animation-delay:3s}' +
+  '@keyframes epg-twinkle{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}' +
+  '.epg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid rgba(205,174,116,.3)}' +
+  '.epg-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#CDAE74;font-weight:600}' +
+  '.epg-days{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#C9CCD6}' +
+  '.epg-dots10{display:flex;gap:5px}.epg-dots10 i{display:block;width:7px;height:7px;transform:rotate(45deg);border:1px solid #CDAE74}.epg-dots10 i.on{background:#CDAE74}.epg-dots10 i.now{background:#E2C68E;box-shadow:0 0 0 3px rgba(226,198,142,.25);animation:epg-pulse 2.4s ease-in-out infinite}' +
+  '@keyframes epg-pulse{0%,100%{box-shadow:0 0 0 2px rgba(226,198,142,.15)}50%{box-shadow:0 0 0 5px rgba(226,198,142,.3)}}' +
+  '.epg-stage{display:grid}' +
+  '.epg-slide{grid-area:1/1;display:grid;grid-template-columns:150px 1fr;gap:0 26px;align-items:center;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .7s ease,transform .7s ease,visibility 0s linear .7s}' +
+  '.epg-slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .7s ease,visibility 0s}' +
+  '.epg-badge{text-align:center;padding-right:22px;border-right:1px solid rgba(205,174,116,.4);align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}' +
+  '.epg-logo{display:block;width:84px;height:auto;margin:0 auto 6px}' +
+  '.epg-num{font-family:"Cormorant Garamond",Georgia,serif;font-size:50px;line-height:1;color:#CDAE74;font-weight:500}' +
+  '.epg-month{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}' +
+  '.epg-wd{font-style:italic;font-size:14px;color:#C9CCD6}' +
+  '.epg-mn{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#CDAE74;margin-top:8px}' +
+  '.epg-h{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 8px;color:#FBF7EE}' +
+  '.epg-h small{display:block;font-size:.55em;color:#E2C68E;margin-top:2px}' +
+  '.epg-intro p{margin:0 0 10px;font-size:18px;line-height:1.6;color:#FFFFFF}' +
+  '.epg-intro .epg-who{font-style:italic;color:#E2C68E;font-size:17px}' +
+  '.epg-intro .epg-when{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#CDAE74;margin:4px 0 0}' +
+  '.epg-clip{position:relative;max-height:11.2em;overflow:hidden;transition:max-height .5s ease}' +
+  '.epg-clip.cut{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}' +
+  '.epg-clip.open{max-height:none;-webkit-mask-image:none;mask-image:none}' +
+  '.epg-clip p{margin:0 0 9px;font-size:17.5px;line-height:1.6;color:#FFFFFF;text-shadow:0 1px 2px rgba(3,14,36,.6)}' +
+  '.epg-clip .epg-open{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;color:#E2C68E}' +
+  '.epg-clip p.epg-ar{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:19px;line-height:1.8;text-align:right;color:#E2C68E}' +
+  '.epg-clip p.epg-it{font-style:italic}.epg-clip .epg-gold,.epg-clip em{color:#E2C68E;font-style:italic}' +
+  '.epg-more{background:none;border:0;padding:4px 0;margin:0;font:inherit;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#CDAE74;cursor:pointer;min-height:32px}' +
+  '.epg-more:hover{text-decoration:underline}' +
+  '.epg-sign{font-family:"Great Vibes",cursive;font-size:32px;color:#CDAE74;margin:6px 0 0;line-height:1.1}' +
+  '.epg-role{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#C9CCD6;margin-top:2px}' +
+  '.epg-bar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px}' +
+  '.epg-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:4px;border:1px solid rgba(205,174,116,.55);background:transparent;color:#CDAE74;cursor:pointer;padding:0}' +
+  '.epg-btn:hover,.epg-btn:focus-visible{background:rgba(205,174,116,.14);outline:none}' +
+  '.epg-btn svg{width:16px;height:16px}' +
+  '.epg-dots{display:flex;gap:4px}' +
+  '.epg-dot{width:24px;height:40px;border:0;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
+  '.epg-dot i{display:block;width:8px;height:8px;border-radius:50%;border:1px solid #CDAE74;transition:background .3s,transform .3s}' +
+  '.epg-dot[aria-current="true"] i{background:#CDAE74;transform:scale(1.25)}' +
+  '.epg-prog{height:2px;background:rgba(205,174,116,.18);margin-top:10px;overflow:hidden;border-radius:2px}' +
+  '.epg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86662E,#E2C68E)}' +
+  '.epg-prog i.run{animation:epg-prog linear forwards}' +
+  '@keyframes epg-prog{from{width:0}to{width:100%}}' +
+  '.epg-motto{text-align:center;font-style:italic;font-size:12px;color:#C9CCD6;margin-top:10px}' +
+  '.epg-stack .epg-slide,.epg-narrow .epg-slide{grid-template-columns:1fr}' +
+  '.epg-stack .epg-badge,.epg-narrow .epg-badge{border-right:0;border-bottom:1px solid rgba(205,174,116,.4);padding:0 0 12px;margin-bottom:14px;flex-direction:row;flex-wrap:wrap;gap:4px 12px}' +
+  '.epg-stack .epg-badge .epg-logo,.epg-narrow .epg-badge .epg-logo{width:56px;margin:0}' +
+  '.epg-stack .epg-num,.epg-narrow .epg-num{font-size:40px}' +
+  '.epg-stack .epg-frame,.epg-narrow .epg-frame{padding:16px 16px 14px}' +
+  '@media (max-width:620px){.epg-slide{grid-template-columns:1fr}.epg-badge{border-right:0;border-bottom:1px solid rgba(205,174,116,.4);padding:0 0 12px;margin-bottom:14px;flex-direction:row;flex-wrap:wrap;gap:4px 12px}.epg-badge .epg-logo{width:56px;margin:0}.epg-num{font-size:40px}.epg-frame{padding:16px 14px 14px}.epg-clip p,.epg-intro p{font-size:16.5px}}' +
+  '@media (prefers-reduced-motion:reduce){.epg-banner::before,.epg-star,.epg-dots10 i.now{animation:none}.epg-slide,.epg-slide.on{transition:none;transform:none}.epg-prog{display:none}}';
 
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0z"/></svg>';
-  function frame(inner) {
-    return '<div class="epg-card"><div class="epg-frame">' +
-      ['tl', 'tr', 'bl', 'br'].map(function (k) { return '<span class="epg-star ' + k + '">' + STAR + '</span>'; }).join('') +
-      inner + '<div class="epg-motto">Your presence, their peace. · Votre présence, leur paix.</div></div></div>';
-  }
+  var ICON = {
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+  };
 
-  function coverHTML() {
-    return frame('<div class="epg-cover">' +
-      '<img class="epg-logo" src="' + LOGO + '" alt="Everpeace Companionship">' +
-      '<div class="epg-kicker">Everpeace Companionship</div>' +
-      '<h2 class="epg-h1">Ten messages of gratitude</h2>' +
-      '<div class="epg-h1fr" lang="fr">Dix messages de gratitude</div>' +
-      '<div class="epg-occ">Celebrating International Volunteer Day</div>' +
-      '<div class="epg-occfr" lang="fr">Célébrons la Journée internationale des bénévoles</div>' +
-      '<div class="epg-dates">27 November – 5 December 2026</div>' +
-      '</div>');
+  function introSlide(S) {
+    return '<div class="epg-badge"><img class="epg-logo" src="' + LOGO + '" alt="Everpeace Companionship"></div>' +
+      '<div class="epg-intro">' +
+        '<h2 class="epg-h">' + esc(S.title) + '</h2>' +
+        '<p>' + esc(S.intro) + '</p>' +
+        '<p class="epg-who">' + esc(S.who) + '</p>' +
+        '<p class="epg-when">' + esc(S.dates) + '</p>' +
+      '</div>';
   }
-
-  function messageHTML(m) {
+  function paraHTML(t) {
+    if (typeof t === 'string') return '<p>' + esc(t) + '</p>';
+    if (t.style === 'arabic') return '<p class="epg-ar" lang="ar" dir="rtl">' + esc(t.text) + '</p>';
+    return '<p' + (t.style === 'italic' ? ' class="epg-it"' : '') + '>' + esc(t.text) + (t.goldTail ? ' <span class="epg-gold">' + esc(t.goldTail) + '</span>' : '') + '</p>';
+  }
+  function messageSlide(m, S, L) {
     var iso = addDays(START, m.day - 1), a = iso.split('-').map(Number);
     var wd = new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay();
-    return frame('<div class="epg-msg">' +
-      '<div class="epg-side">' +
-        '<img class="epg-logo" src="' + LOGO + '" alt="">' +
-        '<div class="epg-kicker">Everpeace<br>Companionship</div>' +
-        '<div class="epg-dia" aria-hidden="true"><i></i><b></b><i></i></div>' +
+    var body = m.paragraphs
+      ? (m.opening ? '<p class="epg-open">' + esc(m.opening) + '</p>' : '') +
+        (m.greeting ? '<p>' + esc(m.greeting) + '</p>' : '') +
+        m.paragraphs.map(paraHTML).join('') +
+        (m.closing ? '<p class="epg-open">' + esc(m.closing) + '</p>' : '')
+      : '<p>“' + esc(m.text) + (m.highlight ? ' <em>' + esc(m.highlight) + '</em>' : '') + '”</p>';
+    return '<div class="epg-badge">' +
         '<div class="epg-num">' + a[2] + '</div>' +
-        '<div class="epg-month">' + MONTHS_EN[a[1] - 1] + ' ' + a[0] + '</div>' +
-        '<div class="epg-dayfr" lang="fr">' + DAYS_FR[wd] + ' ' + a[2] + ' ' + MONTHS_FR[a[1] - 1] + '</div>' +
-        '<div class="epg-count">Message ' + m.day + ' of ' + TOTAL + '</div>' +
-        '<div class="epg-countfr" lang="fr">Message ' + m.day + ' sur ' + TOTAL + '</div>' +
+        '<div><div class="epg-month">' + MONTHS[L][a[1] - 1] + ' ' + a[0] + '</div>' +
+        '<div class="epg-wd">' + WEEKDAYS[L][wd] + '</div>' +
+        '<div class="epg-mn">' + S.message + ' ' + m.day + ' ' + S.of + ' ' + TOTAL + '</div></div>' +
       '</div>' +
-      '<div class="epg-body">' +
-        '<div class="epg-kicker">International Volunteer Day · 5 December</div>' +
-        (m.paragraphs
-          ? (m.opening ? '<div class="epg-open">' + esc(m.opening) + '</div>' : '') +
-            '<div class="epg-letter">' + (m.greeting ? '<p>' + esc(m.greeting) + '</p>' : '') +
-              m.paragraphs.map(function (t) { if (typeof t === 'string') return '<p>' + esc(t) + '</p>'; if (t.style === 'arabic') return '<p class="epg-ar" lang="ar" dir="rtl">' + esc(t.text) + '</p>'; return '<p' + (t.style === 'italic' ? ' class="epg-it"' : '') + '>' + esc(t.text) + (t.goldTail ? ' <span class="epg-gold">' + esc(t.goldTail) + '</span>' : '') + '</p>'; }).join('') + '</div>' +
-            (m.closing ? '<div class="epg-open">' + esc(m.closing) + '</div>' : '')
-          : '<div class="epg-thanks">Thank you</div>' +
-            '<div class="epg-merci" lang="fr">Merci</div>' +
-            '<p class="epg-quote">“' + esc(m.text) + (m.highlight ? ' <em>' + esc(m.highlight) + '</em>' : '') + '”</p>') +
+      '<div class="epg-msgbody">' +
+        '<h3 class="epg-h">' + esc(S.thanks) + (L === 'en' ? '<small lang="fr">Merci</small>' : '<small lang="en">Thank you</small>') + '</h3>' +
+        '<div class="epg-clip" lang="en">' + body + '</div>' +
+        '<button type="button" class="epg-more" hidden>' + esc(S.more) + '</button>' +
         '<div class="epg-sign">— ' + esc(m.author) + '</div>' +
         (m.role ? '<div class="epg-role">' + esc(m.role) + '</div>' : '') +
-      '</div></div>');
+      '</div>';
   }
 
+  var state = { i: 0, paused: false, hover: false, timer: null, count: 0, sig: '' };
+
   function render() {
-    var today = ottawaToday();
     var box = document.getElementById('ep-gratitude');
     if (!box) return;
-    var wrap = box.closest && box.closest('[data-epg-wrap]');
+    var today = ottawaToday(), wrap = box.closest && box.closest('[data-epg-wrap]');
     if (today < START || today > END) { box.innerHTML = ''; box.style.display = 'none'; if (wrap) wrap.style.display = 'none'; return; }
     if (wrap) wrap.style.display = '';
-    var mode = box.getAttribute('data-mode') || 'portal';
-    var n = dayIndex(today), now = ottawaTime(), shown = [];
-    var isLive = function (m) { return m.day < n || (m.day === n && (!m.from || now >= m.from)); };
-    if (mode === 'website') {
-      shown = MESSAGES.filter(function (m) { return m.website && isLive(m); });
-    } else {
-      var avail = MESSAGES.filter(isLive).sort(function (x, y) { return y.day - x.day; });
-      if (avail.length) shown = [avail[0]];
-    }
+    var mode = box.getAttribute('data-mode') || 'portal', L = langOf(box), S = STR[L];
+    var n = dayIndex(today), live = liveFilter(n, ottawaTime());
+    var msgs = MESSAGES.filter(function (m) { return live(m) && (mode !== 'website' || m.website); })
+                       .sort(function (x, y) { return y.day - x.day; });
+    var sig = L + '|' + msgs.map(function (m) { return m.day; }).join(',');
+    if (sig !== state.sig) { state.i = (state.sig === '' && reduceMotion && msgs.length) ? 1 : Math.min(state.i, msgs.length); state.sig = sig; }
+
     if (!document.getElementById('epg-style')) {
       var st = document.createElement('style'); st.id = 'epg-style'; st.textContent = CSS; document.head.appendChild(st);
     }
-    box.className = mode === 'portal' ? 'epg epg-stack' : 'epg';
+    box.className = 'epg' + (mode === 'portal' ? ' epg-stack' : '');
     box.setAttribute('role', 'region');
-    box.setAttribute('aria-label', 'Ten messages of gratitude — International Volunteer Day');
+    box.setAttribute('aria-roledescription', L === 'fr' ? 'carrousel' : 'carousel');
+    box.setAttribute('aria-label', S.region);
     box.style.display = '';
-    box.innerHTML = coverHTML() + shown.map(messageHTML).join('');
+
+    var slides = [introSlide(S)].concat(msgs.map(function (m) { return messageSlide(m, S, L); }));
+    state.count = slides.length;
+    var lit = '';
+    for (var k = 1; k <= TOTAL; k++) lit += '<i class="' + (k < n ? 'on' : k === n ? 'on now' : '') + '"></i>';
+
+    box.innerHTML =
+      '<div class="epg-banner"><div class="epg-frame">' +
+        ['tl', 'tr', 'bl', 'br'].map(function (c) { return '<span class="epg-star ' + c + '" aria-hidden="true">' + STAR + '</span>'; }).join('') +
+        '<div class="epg-top"><span class="epg-kicker">Everpeace Companionship · ' + esc(S.kicker) + '</span>' +
+          '<span class="epg-days"><span class="epg-dots10" aria-hidden="true">' + lit + '</span>' + S.day + ' ' + Math.min(n, TOTAL) + ' ' + S.of + ' ' + TOTAL + '</span></div>' +
+        '<div class="epg-stage" aria-live="' + (state.paused || reduceMotion ? 'polite' : 'off') + '">' +
+          slides.map(function (h, i) { return '<div class="epg-slide" role="group" aria-roledescription="' + (L === 'fr' ? 'diapositive' : 'slide') + '" aria-label="' + (i + 1) + ' ' + S.of + ' ' + slides.length + '">' + h + '</div>'; }).join('') +
+        '</div>' +
+        (slides.length > 1 ?
+          '<div class="epg-bar">' +
+            '<button type="button" class="epg-btn" data-act="prev" aria-label="' + esc(S.prev) + '">' + ICON.prev + '</button>' +
+            '<span class="epg-dots">' + slides.map(function (_, i) { return '<button type="button" class="epg-dot" data-go="' + i + '" aria-label="' + esc(S.slide) + ' ' + (i + 1) + '"><i></i></button>'; }).join('') + '</span>' +
+            '<button type="button" class="epg-btn" data-act="next" aria-label="' + esc(S.next) + '">' + ICON.next + '</button>' +
+            '<button type="button" class="epg-btn" data-act="pause" aria-label="' + esc(state.paused || reduceMotion ? S.play : S.pause) + '">' + (state.paused || reduceMotion ? ICON.play : ICON.pause) + '</button>' +
+          '</div><div class="epg-prog" aria-hidden="true"><i></i></div>' : '') +
+        '<div class="epg-motto">Your presence, their peace. · Votre présence, leur paix.</div>' +
+      '</div></div>';
+
+    if (reduceMotion && !state.touchedPause) state.paused = true;
+    wire(box, S);
+    show(box, state.i);
   }
 
+  function show(box, i) {
+    var slides = box.querySelectorAll('.epg-slide');
+    if (!slides.length) return;
+    state.i = (i + slides.length) % slides.length;
+    for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('on', k === state.i);
+    var dots = box.querySelectorAll('.epg-dot');
+    for (var d = 0; d < dots.length; d++) dots[d].setAttribute('aria-current', d === state.i ? 'true' : 'false');
+    // "Read the full message" only where the text is really cut
+    var cur = slides[state.i], clip = cur.querySelector('.epg-clip'), more = cur.querySelector('.epg-more');
+    if (clip && more && !clip.classList.contains('open')) {
+      var cut = clip.scrollHeight > clip.clientHeight + 2;
+      clip.classList.toggle('cut', cut); more.hidden = !cut;
+    }
+    schedule(box);
+  }
+
+  function schedule(box) {
+    clearTimeout(state.timer);
+    var bar = box.querySelector('.epg-prog i');
+    if (bar) { bar.classList.remove('run'); void bar.offsetWidth; }
+    if (state.paused || state.hover || state.count < 2) return;
+    if (bar) { bar.style.animationDuration = SLIDE_MS + 'ms'; bar.classList.add('run'); }
+    state.timer = setTimeout(function () { show(box, state.i + 1); }, SLIDE_MS);
+  }
+
+  function wire(box, S) {
+    box.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b || !box.contains(b)) return;
+      if (b.hasAttribute('data-go')) { show(box, +b.getAttribute('data-go')); return; }
+      var act = b.getAttribute('data-act');
+      if (act === 'prev') show(box, state.i - 1);
+      else if (act === 'next') show(box, state.i + 1);
+      else if (act === 'pause') {
+        state.paused = !state.paused; state.touchedPause = true;
+        b.innerHTML = state.paused ? ICON.play : ICON.pause; b.setAttribute('aria-label', state.paused ? S.play : S.pause);
+        box.querySelector('.epg-stage').setAttribute('aria-live', state.paused ? 'polite' : 'off');
+        schedule(box);
+      } else if (b.classList.contains('epg-more')) {
+        var clip = b.previousElementSibling, open = !clip.classList.contains('open');
+        clip.classList.toggle('open', open); clip.classList.toggle('cut', !open);
+        b.textContent = open ? S.less : S.more;
+        if (open) { state.paused = true; state.touchedPause = true; var pb = box.querySelector('[data-act="pause"]'); if (pb) { pb.innerHTML = ICON.play; pb.setAttribute('aria-label', S.play); } schedule(box); }
+      }
+    };
+    box.onmouseenter = function () { state.hover = true; schedule(box); };
+    box.onmouseleave = function () { state.hover = false; schedule(box); };
+    box.onfocusin = function () { state.hover = true; schedule(box); };
+    box.onfocusout = function (e) { if (!box.contains(e.relatedTarget)) { state.hover = false; schedule(box); } };
+    var x0 = null;
+    box.ontouchstart = function (e) { x0 = e.touches[0].clientX; };
+    box.ontouchend = function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) show(box, state.i + (dx < 0 ? 1 : -1));
+    };
+  }
+
+  window.EPGratitude = { render: render };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
-  // Roll over to the next message at midnight without a reload
+  // Pick up a new message (midnight, or a timed release such as Maghrib) without a reload
   setInterval(function () {
     var b = document.getElementById('ep-gratitude'); if (!b) return;
-    var t = ottawaToday(), n = dayIndex(t), now = ottawaTime();
-    var key = t + '|' + MESSAGES.filter(function (m) { return m.day < n || (m.day === n && (!m.from || now >= m.from)); }).length;
+    var t = ottawaToday(), n = dayIndex(t), live = liveFilter(n, ottawaTime());
+    var key = t + '|' + MESSAGES.filter(live).length;
     if (b.dataset.key !== key) { b.dataset.key = key; render(); }
   }, 60000);
 })();
