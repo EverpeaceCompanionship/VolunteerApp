@@ -77,6 +77,7 @@
         { text: 'On this International Volunteer Day, I want to express my deepest gratitude and appreciation to all our incredible volunteers. Your dedication and kindness make a truly special impact in the lives of our seniors every day —', goldTail: 'may Allah bless you and reward you abundantly for all your efforts, Insha’Allah!' }
       ],
       author: 'Br. Muhammed Maahir',
+      website: true, websiteAuthor: 'M.M.',   // website shows initials only
       role: 'Member, Advisory Committee'
     }
     ,{
