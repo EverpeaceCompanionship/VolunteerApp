@@ -71,7 +71,33 @@
       role: 'Director, Board of Directors'
     }
     ,{
-      day: 9,
+      day: 5,
+      opening: 'Assalamu Alaikum,',
+      paragraphs: [
+        { text: 'On this International Volunteer Day, I want to express my deepest gratitude and appreciation to all our incredible volunteers. Your dedication and kindness make a truly special impact in the lives of our seniors every day —', goldTail: 'may Allah bless you and reward you abundantly for all your efforts, Insha’Allah!' }
+      ],
+      author: 'Br. Muhammed Maahir',
+      role: 'Member, Advisory Committee'
+    }
+    ,{
+      day: 6,
+      paragraphs: [
+        'Our heartfelt appreciation goes to each of you for the time, care, and kindness you bring into the lives of our seniors.',
+        'When you visit someone in their home, you are doing much more than providing support. You are making them feel remembered, valued, respected, and connected. Sometimes, simply sitting with someone, listening to their stories, sharing a smile, or asking how they are doing can mean more than we realize. Your presence reminds them that they are not alone and that someone genuinely cares.',
+        { text: 'Thank you for giving not only your time but also your hearts. Your kindness makes a difference, and every visit has the potential to brighten someone’s day.', goldTail: 'May Allah bless you and reward you for your beautiful efforts. \u2665\ufe0e' }
+      ],
+      author: 'Dr. Razia Butt',
+      role: 'Member, Advisory Committee'
+    }
+    ,{
+      day: 7,
+      text: 'Jazakum Allahu Khayran to all our wonderful volunteers for your kindness, compassion, and dedication in supporting our seniors. May Allah (SWT) reward you abundantly for every moment of care, comfort, and joy you bring into their lives.',
+      highlight: 'May He bless your time and efforts and make your service a source of ongoing reward, Ameen.',
+      author: 'Dr. Iman Hassan',
+      role: 'Member, Advisory Committee'
+    }
+    ,{
+      day: 8,
       website: true, websiteAuthor: 'F.A.H.',   // website shows initials only
       paragraphs: [
         { text: 'The Prophet ﷺ said the best of people are those most beneficial to others. You live that every week.', goldTail: 'May Allah reward you abundantly for all you do for our seniors.' },
@@ -80,7 +106,7 @@
       author: 'Sr. Faiza Ahmed-Hassan',
       role: 'Counselor Member, Advisory Committee'
     }
-    // { day: 5, text: '…', author: '…', role: '…' },
+    // Vice-Chair (Br. Abdulhay Wabafiyebazu), 5 Dec: { day: 9, text: '…', author: '…', role: 'Vice-Chair, Board of Directors' },
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
 
