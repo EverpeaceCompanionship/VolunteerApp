@@ -10,7 +10,7 @@
    • Portal  (data-mode="portal"):  every message released so far,
      today's first (message N on day N; optional `from: "HH:MM"`).
    • Website (data-mode="website"): only messages marked
-     `website: true` (Nadia's, and the general team message on 5 Dec).
+     `website: true`; `websiteAuthor` (initials) replaces the name there.
    • Language: data-lang on the box, else the portal's EN/FR toggle,
      else <html lang>. Messages stay as their authors wrote them.
 
@@ -43,6 +43,7 @@
       ],
       closing: 'Ameen · Jazak Allahu Khayran',
       author: 'Sr. Lorin Soultan',
+      website: true, websiteAuthor: 'L.S.',   // website shows initials only
       role: 'Director, Board of Directors'
     },
     {
@@ -50,6 +51,7 @@
       text: 'Time is the most precious gift, and you give it to those who need it most. Thank you for bringing comfort, dignity and companionship to our seniors.',
       highlight: 'May Allah reward you abundantly.',
       author: 'Br. Naeem Ahmed',
+      website: true, websiteAuthor: 'N.A.',   // website shows initials only
       role: 'Director, Board of Directors'
     },
     {
@@ -65,6 +67,7 @@
         { text: 'Bi fadhli Lah, you made these visits possible.', goldTail: 'May He accept every effort you made, give you strength to continue doing good, and make every step you took to someone’s door a step closer to Jannah ♥' }
       ],
       author: 'Sr. Ryma Iskounene',
+      website: true, websiteAuthor: 'R.I.',   // website shows initials only
       role: 'Director, Board of Directors'
     }
     // { day: 5, text: '…', author: '…', role: '…' },
@@ -260,6 +263,7 @@
     var mode = box.getAttribute('data-mode') || 'portal', L = langOf(box), S = STR[L];
     var n = dayIndex(today), live = liveFilter(n, ottawaTime());
     var msgs = MESSAGES.filter(function (m) { return live(m) && (mode !== 'website' || m.website); })
+                       .map(function (m) { return (mode === 'website' && m.websiteAuthor) ? Object.assign({}, m, { author: m.websiteAuthor }) : m; })
                        .sort(function (x, y) { return y.day - x.day; });
     var sig = L + '|' + msgs.map(function (m) { return m.day; }).join(',');
     if (sig !== state.sig) { state.i = (state.sig === '' && reduceMotion && msgs.length) ? 1 : Math.min(state.i, msgs.length); state.sig = sig; }
