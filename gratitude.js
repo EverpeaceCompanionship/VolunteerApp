@@ -70,6 +70,16 @@
       website: true, websiteAuthor: 'R.I.',   // website shows initials only
       role: 'Director, Board of Directors'
     }
+    ,{
+      day: 9,
+      website: true, websiteAuthor: 'F.A.H.',   // website shows initials only
+      paragraphs: [
+        { text: 'The Prophet ﷺ said the best of people are those most beneficial to others. You live that every week.', goldTail: 'May Allah reward you abundantly for all you do for our seniors.' },
+        { text: 'Your sister in service and Islam,', style: 'italic' }
+      ],
+      author: 'Sr. Faiza Ahmed-Hassan',
+      role: 'Counselor Member, Advisory Committee'
+    }
     // { day: 5, text: '…', author: '…', role: '…' },
     // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
   ];
