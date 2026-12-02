@@ -540,6 +540,7 @@
   .course-either { font-size: 12px; font-style: italic; color: var(--gold-dark); margin: 4px 0 2px; }
   .btn-course-done.is-on { background: var(--green-dark); color: var(--gold); border-color: var(--green-dark); }
   .policy-rule { margin: 2px 0 12px; padding: 9px 12px; border-left: 3px solid var(--gold-dark); background: var(--sand); font-size: 13px; font-weight: 600; color: var(--charcoal); }
+  .ltc-contact-note { margin: 10px 0 4px; padding: 9px 12px; border-left: 3px solid var(--gold-dark); background: var(--sand); font-size: 13px; font-weight: 600; color: var(--charcoal); }
   .ltc-pin-more { display: block; width: 100%; margin-top: 12px; padding: 10px 12px; background: transparent; border: 1px solid var(--gold); border-radius: 4px; color: var(--gold); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: left; cursor: pointer; }
   .ltc-pin-more:hover, .ltc-pin-more:focus-visible { background: rgba(205,174,116,.14); }
   .ltc-pin-more small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mist); }
@@ -1148,7 +1149,7 @@ const T = {
     openVideo: '\u25b6 Watch', openPdf: '\u{1F4C4} Open', markDone: '\u2713 Done', markUndo: '\u21a9 Undo',
     markRead: '\u2713 Done reading', markReadUndo: '\u2713 Read', markSigned: '\u270d Signed', markSignedUndo: '\u2713 Signed',
     policyReadSign: 'Read it completely, sign it and return it to your coordinator, then tick both buttons.',
-    policyRule: 'All six policies must be read completely AND signed before you can be matched with a senior.',
+    policyRule: 'Start here. All six policies must be read completely AND signed before you can be matched with a senior or do any visit — including in City of Ottawa homes.',
     pairEither: 'Watch the video OR read the slides \u2014 either one completes this item.',
     pairSlides: 'Slides', openSlides: '\u{1F4CA} Slides',
     trainingEmpty: 'No resources here.',
@@ -1162,20 +1163,23 @@ const T = {
     tsecLSub: 'For volunteers placed in City of Ottawa long-term care homes. Every document below must be completed before you start volunteering there.',
     tsecSumDone: (d, n) => `${d} of ${n} done`, tsecSumDocs: (n) => `${n} documents`, tsecTapOpen: 'Tap to open', tsecTapClose: 'Tap to close',
     ltcPinLabel: 'Pinned', ltcPinTitle: 'How to apply to volunteer in City of Ottawa Long-term Care Homes',
-    ltcPinSub: 'Step-by-step guide for Everpeace volunteers: choose a home, fill in the City’s online application (Better Impact), then upload your mandatory documents.',
+    ltcPinSub: 'Before you apply: read and sign the 6 Everpeace Companionship policies (Training → Step 1). Then choose a home, fill in the City’s online application (Better Impact) and upload your documents.',
     ltcPinOpen: 'Read the guide (PDF)', ltcPinApply: 'Apply directly:',
     ltcHomeGarry: 'Garry J. Armstrong Home', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Carleton Lodge', ltcHomePeter: 'Peter D. Clark',
     ltcPinMore: (n) => `See all ${n} City of Ottawa documents`, ltcPinMoreSub: 'Forms to sign, checklist, handbook, Spiritual Care Guidelines… — further down this page, in the “City of Ottawa Long-term Care Homes Documentations” section.',
-    ltcPinContact: 'Questions? Ann Hall, Coordinator of Volunteer Services —',
+    ltcPinContact: 'Questions? Your Everpeace Companionship coordinator —',
     ltcHowTitle: 'How to complete your file',
     ltcSteps: [
-      'Apply online for a volunteer role at your chosen home — follow the pinned guide at the top of this tab.',
-      'Complete the AODA and IASR online accessibility training and upload your certificate to MyImpactPage.com.',
-      'Attend a volunteer orientation session (links are in your original application email).',
-      'Read the Long-term Care Volunteer Handbook.',
-      'Fill in, sign and have witnessed each form below (anyone can sign as your witness), then upload them to MyImpactPage.com (Better Impact). A police records check is also required.',
-      'When everything is uploaded, email the completed checklist to ann.hall@ottawa.ca so the Activities Coordinator can start your volunteering journey.'
+      'FIRST: finish Step 1 above — read and sign the 6 Everpeace Companionship volunteer policies. Without them you cannot apply or do any visit.',
+      'Apply online at your chosen home (links in the pinned card at the top of this tab). In “Additional Info → About You”, in the special skills box, write: “I’m volunteering through the Everpeace Companionship team. / Je fais du bénévolat au sein de l’équipe Everpeace Companionship”.',
+      'Police check (Vulnerable Sector Check): email coordinator@everpeacecompanionship.org for your authorization letter (no fee), then apply online with the Ottawa Police Service.',
+      'Send the Reference form to the 2 people named in your application (not immediate family).',
+      'Orientation: email coordinator@everpeacecompanionship.org — the coordinator registers you for a session.',
+      'Complete the AODA and IASR online accessibility training and upload your certificate to MyImpactPage.com. Read the Long-term Care Volunteer Handbook.',
+      'Sign each City form below (anyone can witness), add your photo, and upload everything to MyImpactPage.com (Better Impact).',
+      'When everything is uploaded, email your completed checklist to coordinator@everpeacecompanionship.org. The coordinator takes care of the rest with the City.'
     ],
+    ltcContactNote: 'Your Everpeace Companionship coordinator is your only contact with the City of Ottawa — please don’t email the City directly. Write to coordinator@everpeacecompanionship.org for anything about your City file.',
     ltcGroupGuide: 'Start here', ltcGroupBi: 'Using Better Impact (your City volunteer profile)', ltcGroupForms: 'Forms to sign & upload', ltcGroupRef: 'Reference',
     ltcOpen: 'Open PDF', ltcFillable: 'Fillable', ltcUnder18: 'Under 18 only', ltcTwo: '× 2 references',
     ltcDocs: {
@@ -1318,7 +1322,7 @@ const T = {
     openVideo: '\u25b6 Regarder', openPdf: '\u{1F4C4} Ouvrir', markDone: '\u2713 Termin\u00e9', markUndo: '\u21a9 Annuler',
     markRead: '\u2713 Lu en entier', markReadUndo: '\u2713 Lu', markSigned: '\u270d Sign\u00e9', markSignedUndo: '\u2713 Sign\u00e9',
     policyReadSign: 'Lisez-la en entier, signez-la et remettez-la \u00e0 votre coordonnatrice, puis cochez les deux boutons.',
-    policyRule: 'Les six politiques doivent \u00eatre lues en entier ET sign\u00e9es avant tout jumelage avec un(e) a\u00een\u00e9(e).',
+    policyRule: 'Commencez ici. Les six politiques doivent \u00eatre lues en entier ET sign\u00e9es avant tout jumelage et toute visite \u2014 y compris dans les foyers de la Ville d\u2019Ottawa.',
     pairEither: 'Regardez la vid\u00e9o OU lisez les diapositives \u2014 l\u2019un ou l\u2019autre suffit.',
     pairSlides: 'Diapositives', openSlides: '\u{1F4CA} Diapos',
     trainingEmpty: 'Aucune ressource ici.',
@@ -1332,20 +1336,23 @@ const T = {
     tsecLSub: 'Pour les bénévoles affectés aux foyers de soins de longue durée de la Ville d’Ottawa. Tous les documents ci-dessous doivent être remplis avant de commencer à y faire du bénévolat.',
     tsecSumDone: (d, n) => `${d} sur ${n} terminé${d > 1 ? 's' : ''}`, tsecSumDocs: (n) => `${n} documents`, tsecTapOpen: 'Toucher pour ouvrir', tsecTapClose: 'Toucher pour fermer',
     ltcPinLabel: 'Épinglé', ltcPinTitle: 'Comment postuler comme bénévole dans les foyers de soins de longue durée de la Ville d’Ottawa',
-    ltcPinSub: 'Guide étape par étape pour les bénévoles d’Everpeace : choisissez un foyer, remplissez la demande en ligne de la Ville (Better Impact), puis téléversez vos documents obligatoires.',
+    ltcPinSub: 'Avant de postuler : lisez et signez les 6 politiques d’Everpeace Companionship (Formation → Étape 1). Choisissez ensuite un foyer, remplissez la demande en ligne de la Ville (Better Impact) et téléversez vos documents.',
     ltcPinOpen: 'Lire le guide (PDF)', ltcPinApply: 'Postuler directement :',
     ltcHomeGarry: 'Foyer Garry J. Armstrong', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Foyer Carleton Lodge', ltcHomePeter: 'Foyer Peter D. Clark',
     ltcPinMore: (n) => `Voir les ${n} documents de la Ville d’Ottawa`, ltcPinMoreSub: 'Formulaires à signer, liste de vérification, guide, lignes directrices sur les soins spirituels… — plus bas sur cette page, dans la section « Documentation des foyers de soins de longue durée de la Ville d’Ottawa ».',
-    ltcPinContact: 'Questions ? Ann Hall, coordonnatrice des services bénévoles —',
+    ltcPinContact: 'Questions ? Votre coordonnatrice d’Everpeace Companionship —',
     ltcHowTitle: 'Comment compléter votre dossier',
     ltcSteps: [
-      'Postulez en ligne pour un rôle de bénévole au foyer de votre choix — suivez le guide épinglé en haut de cet onglet.',
-      'Suivez la formation en ligne sur l’accessibilité (LAPHO et RNAI) et téléversez votre certificat sur MyImpactPage.com.',
-      'Assistez à une séance d’orientation des bénévoles (les liens sont dans le courriel de votre demande initiale).',
-      'Lisez le Guide des bénévoles en soins de longue durée.',
-      'Remplissez, signez et faites attester chaque formulaire ci-dessous (n’importe qui peut signer comme témoin), puis téléversez-les sur MyImpactPage.com (Better Impact). Une vérification du casier judiciaire est aussi exigée.',
-      'Une fois tout téléversé, envoyez la liste de vérification remplie à ann.hall@ottawa.ca afin que la coordonnatrice des activités puisse commencer votre parcours de bénévole.'
+      'D’ABORD : terminez l’étape 1 ci-dessus — lisez et signez les 6 politiques bénévoles d’Everpeace Companionship. Sans elles, vous ne pouvez ni postuler ni faire de visite.',
+      'Postulez en ligne au foyer de votre choix (liens dans la carte épinglée en haut de cet onglet). Dans « Additional Info → About You », dans la case des talents particuliers, écrivez : « I’m volunteering through the Everpeace Companionship team. / Je fais du bénévolat au sein de l’équipe Everpeace Companionship ».',
+      'Vérification policière (secteur vulnérable) : écrivez à coordinator@everpeacecompanionship.org pour obtenir votre lettre d’autorisation (sans frais), puis faites la demande en ligne auprès du Service de police d’Ottawa.',
+      'Envoyez le formulaire de référence aux 2 personnes indiquées dans votre demande (pas de famille immédiate).',
+      'Orientation : écrivez à coordinator@everpeacecompanionship.org — la coordonnatrice vous inscrit à une séance.',
+      'Suivez la formation en ligne sur l’accessibilité (LAPHO et RNAI) et téléversez votre certificat sur MyImpactPage.com. Lisez le Guide des bénévoles en soins de longue durée.',
+      'Signez chaque formulaire de la Ville ci-dessous (n’importe qui peut être témoin), ajoutez votre photo et téléversez le tout sur MyImpactPage.com (Better Impact).',
+      'Une fois tout téléversé, envoyez votre liste de vérification remplie à coordinator@everpeacecompanionship.org. La coordonnatrice s’occupe du reste avec la Ville.'
     ],
+    ltcContactNote: 'Votre coordonnatrice d’Everpeace Companionship est votre seul contact avec la Ville d’Ottawa — veuillez ne pas écrire directement à la Ville. Écrivez à coordinator@everpeacecompanionship.org pour tout ce qui concerne votre dossier.',
     ltcGroupGuide: 'Commencez ici', ltcGroupBi: 'Utiliser Better Impact (votre profil de bénévole de la Ville)', ltcGroupForms: 'Formulaires à signer et téléverser', ltcGroupRef: 'Référence',
     ltcOpen: 'Ouvrir le PDF', ltcFillable: 'Remplissable', ltcUnder18: 'Moins de 18 ans seulement', ltcTwo: '× 2 références',
     ltcDocs: {
@@ -3621,7 +3628,7 @@ function renderLtcPinned() {
     <div class="ltc-pin-apply"><span>${esc(t('ltcPinApply'))}</span>
       ${LTC_APPLY_LINKS.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(t(l.key))}</a>`).join('')}</div>
     <button type="button" class="ltc-pin-more" onclick="ltcShowAllDocs()">&darr; ${esc(t('ltcPinMore', LTC_DOCS.length))}<small>${esc(t('ltcPinMoreSub'))}</small></button>
-    <div class="ltc-pin-contact">${esc(t('ltcPinContact'))} <a href="mailto:ann.hall@ottawa.ca">ann.hall@ottawa.ca</a></div>`;
+    <div class="ltc-pin-contact">${esc(t('ltcPinContact'))} <a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a></div>`;
 }
 
 // Pinned card button → open the City LTC section further down and scroll to it
@@ -3641,8 +3648,8 @@ function renderLtcDocs() {
   const steps = L.ltcSteps || T.en.ltcSteps;
   stepsEl.innerHTML =
     `<div class="ltc-steps-title">${esc(t('ltcHowTitle'))}</div><ol>` +
-    steps.map(s => `<li>${esc(s).replace('ann.hall@ottawa.ca', '<a href="mailto:ann.hall@ottawa.ca">ann.hall@ottawa.ca</a>').replace('MyImpactPage.com', '<a href="https://www.myimpactpage.com" target="_blank" rel="noopener">MyImpactPage.com</a>')}</li>`).join('') +
-    `</ol>` + (L.ltcEnNote ? `<div class="ltc-note">${esc(L.ltcEnNote)}</div>` : '');
+    steps.map(s => `<li>${esc(s).split('coordinator@everpeacecompanionship.org').join('<a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a>').replace('MyImpactPage.com', '<a href="https://www.myimpactpage.com" target="_blank" rel="noopener">MyImpactPage.com</a>')}</li>`).join('') +
+    `</ol>` + (L.ltcContactNote ? `<div class="ltc-contact-note">${esc(L.ltcContactNote).split('coordinator@everpeacecompanionship.org').join('<a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a>')}</div>` : '') + (L.ltcEnNote ? `<div class="ltc-note">${esc(L.ltcEnNote)}</div>` : '');
 
   const groups = [['guide', 'ltcGroupGuide'], ['bi', 'ltcGroupBi'], ['forms', 'ltcGroupForms'], ['ref', 'ltcGroupRef']];
   body.innerHTML = groups.map(([g, labelKey]) => {
