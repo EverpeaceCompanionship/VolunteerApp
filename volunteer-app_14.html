@@ -1168,6 +1168,7 @@ const T = {
     ltcHomeGarry: 'Garry J. Armstrong Home', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Carleton Lodge', ltcHomePeter: 'Peter D. Clark',
     ltcPinMore: (n) => `See all ${n} City of Ottawa documents`, ltcPinMoreSub: 'Forms to sign, checklist, handbook, Spiritual Care Guidelines… — further down this page, in the “City of Ottawa Long-term Care Homes Documentations” section.',
     ltcPinContact: 'Questions? Your Everpeace Companionship coordinator —',
+    ltcLead: 'Volunteer lead for Everpeace Companionship volunteers at Garry J. Armstrong, Carleton Lodge, Peter D. Clark and Centre d’accueil Champlain: Nadia Kebaier — nadia.kebaier@everpeacecompanionship.org. Don’t hesitate to contact her with any question.',
     ltcHowTitle: 'How to complete your file',
     ltcSteps: [
       'FIRST: finish Step 1 above — read and sign the 6 Everpeace Companionship volunteer policies. Without them you cannot apply or do any visit.',
@@ -1341,6 +1342,7 @@ const T = {
     ltcHomeGarry: 'Foyer Garry J. Armstrong', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Foyer Carleton Lodge', ltcHomePeter: 'Foyer Peter D. Clark',
     ltcPinMore: (n) => `Voir les ${n} documents de la Ville d’Ottawa`, ltcPinMoreSub: 'Formulaires à signer, liste de vérification, guide, lignes directrices sur les soins spirituels… — plus bas sur cette page, dans la section « Documentation des foyers de soins de longue durée de la Ville d’Ottawa ».',
     ltcPinContact: 'Questions ? Votre coordonnatrice d’Everpeace Companionship —',
+    ltcLead: 'Responsable désignée des bénévoles d’Everpeace Companionship aux foyers Garry J. Armstrong, Carleton Lodge, Peter D. Clark et Centre d’accueil Champlain : Nadia Kebaier — nadia.kebaier@everpeacecompanionship.org. N’hésitez pas à lui écrire pour toute question.',
     ltcHowTitle: 'Comment compléter votre dossier',
     ltcSteps: [
       'D’ABORD : terminez l’étape 1 ci-dessus — lisez et signez les 6 politiques bénévoles d’Everpeace Companionship. Sans elles, vous ne pouvez ni postuler ni faire de visite.',
@@ -3628,7 +3630,8 @@ function renderLtcPinned() {
     <div class="ltc-pin-apply"><span>${esc(t('ltcPinApply'))}</span>
       ${LTC_APPLY_LINKS.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(t(l.key))}</a>`).join('')}</div>
     <button type="button" class="ltc-pin-more" onclick="ltcShowAllDocs()">&darr; ${esc(t('ltcPinMore', LTC_DOCS.length))}<small>${esc(t('ltcPinMoreSub'))}</small></button>
-    <div class="ltc-pin-contact">${esc(t('ltcPinContact'))} <a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a></div>`;
+    <div class="ltc-pin-contact">${esc(t('ltcPinContact'))} <a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a></div>
+    <div class="ltc-pin-contact">${esc(t('ltcLead')).split('nadia.kebaier@everpeacecompanionship.org').join('<a href="mailto:nadia.kebaier@everpeacecompanionship.org">nadia.kebaier@everpeacecompanionship.org</a>')}</div>`;
 }
 
 // Pinned card button → open the City LTC section further down and scroll to it
@@ -3649,7 +3652,7 @@ function renderLtcDocs() {
   stepsEl.innerHTML =
     `<div class="ltc-steps-title">${esc(t('ltcHowTitle'))}</div><ol>` +
     steps.map(s => `<li>${esc(s).split('coordinator@everpeacecompanionship.org').join('<a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a>').replace('MyImpactPage.com', '<a href="https://www.myimpactpage.com" target="_blank" rel="noopener">MyImpactPage.com</a>')}</li>`).join('') +
-    `</ol>` + (L.ltcContactNote ? `<div class="ltc-contact-note">${esc(L.ltcContactNote).split('coordinator@everpeacecompanionship.org').join('<a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a>')}</div>` : '') + (L.ltcEnNote ? `<div class="ltc-note">${esc(L.ltcEnNote)}</div>` : '');
+    `</ol>` + (L.ltcLead ? `<div class="ltc-contact-note">${esc(L.ltcLead).split('nadia.kebaier@everpeacecompanionship.org').join('<a href="mailto:nadia.kebaier@everpeacecompanionship.org">nadia.kebaier@everpeacecompanionship.org</a>')}</div>` : '') + (L.ltcContactNote ? `<div class="ltc-contact-note">${esc(L.ltcContactNote).split('coordinator@everpeacecompanionship.org').join('<a href="mailto:coordinator@everpeacecompanionship.org">coordinator@everpeacecompanionship.org</a>')}</div>` : '') + (L.ltcEnNote ? `<div class="ltc-note">${esc(L.ltcEnNote)}</div>` : '');
 
   const groups = [['guide', 'ltcGroupGuide'], ['bi', 'ltcGroupBi'], ['forms', 'ltcGroupForms'], ['ref', 'ltcGroupRef']];
   body.innerHTML = groups.map(([g, labelKey]) => {
