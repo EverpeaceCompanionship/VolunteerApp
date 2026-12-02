@@ -536,6 +536,10 @@
   .ltc-pin-btn:hover { background: #fff; }
   .ltc-pin-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; font-size: 12px; color: var(--mist); }
   .ltc-pin-apply a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .course-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .course-either { font-size: 12px; font-style: italic; color: var(--gold-dark); margin: 4px 0 2px; }
+  .btn-course-done.is-on { background: var(--green-dark); color: var(--gold); border-color: var(--green-dark); }
+  .policy-rule { margin: 2px 0 12px; padding: 9px 12px; border-left: 3px solid var(--gold-dark); background: var(--sand); font-size: 13px; font-weight: 600; color: var(--charcoal); }
   .ltc-pin-more { display: block; width: 100%; margin-top: 12px; padding: 10px 12px; background: transparent; border: 1px solid var(--gold); border-radius: 4px; color: var(--gold); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: left; cursor: pointer; }
   .ltc-pin-more:hover, .ltc-pin-more:focus-visible { background: rgba(205,174,116,.14); }
   .ltc-pin-more small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mist); }
@@ -1142,11 +1146,16 @@ const T = {
     videoSectionLabel: '\u25b6 VIDEO COURSES', pdfSectionLabel: '\u{1F4C4} REFERENCE DOCUMENTS',
     webinarSectionLabel: '\u{1F393} WEBINARS', wtgoSectionLabel: '\u{1F4DA} HOW-TO GUIDES',
     openVideo: '\u25b6 Watch', openPdf: '\u{1F4C4} Open', markDone: '\u2713 Done', markUndo: '\u21a9 Undo',
+    markRead: '\u2713 Done reading', markReadUndo: '\u2713 Read', markSigned: '\u270d Signed', markSignedUndo: '\u2713 Signed',
+    policyReadSign: 'Read it completely, sign it and return it to your coordinator, then tick both buttons.',
+    policyRule: 'All six policies must be read completely AND signed before you can be matched with a senior.',
+    pairEither: 'Watch the video OR read the slides \u2014 either one completes this item.',
+    pairSlides: 'Slides', openSlides: '\u{1F4CA} Slides',
     trainingEmpty: 'No resources here.',
     tpillWebinar: '\u{1F393} Webinars', tpillWtgo: '\u{1F4DA} How-to Guides', tpillPolicies: '\u{1F4CB} Policies',
     policiesSectionLabel: '\u{1F4CB} VOLUNTEER POLICIES',
     tsecMKicker: 'Step 1 · Before your first visit', tsecMTitle: 'Mandatory Training',
-    tsecMSub: 'Please complete every item below before your first visit. These cover our policies, safety and the essentials of respectful companionship.',
+    tsecMSub: 'Before your first visit: read and sign the 6 volunteer policies, then watch 3 webinars (or read their slides). Everything else is recommended.',
     tsecRKicker: 'Step 2 · Keep learning', tsecRTitle: 'Recommended Resources',
     tsecRSub: 'Deepen your knowledge at your own pace — videos, guides and reference documents on ageing, dementia, communication and Islamic care.',
     tsecLKicker: 'Only if you are applying to a City of Ottawa LTC home', tsecLTitle: 'City of Ottawa Long-term Care Homes Documentations',
@@ -1307,11 +1316,16 @@ const T = {
     videoSectionLabel: '\u25b6 COURS EN VID\u00c9O', pdfSectionLabel: '\u{1F4C4} DOCUMENTS DE R\u00c9F\u00c9RENCE',
     webinarSectionLabel: '\u{1F393} WEBINAIRES', wtgoSectionLabel: '\u{1F4DA} GUIDES PRATIQUES',
     openVideo: '\u25b6 Regarder', openPdf: '\u{1F4C4} Ouvrir', markDone: '\u2713 Termin\u00e9', markUndo: '\u21a9 Annuler',
+    markRead: '\u2713 Lu en entier', markReadUndo: '\u2713 Lu', markSigned: '\u270d Sign\u00e9', markSignedUndo: '\u2713 Sign\u00e9',
+    policyReadSign: 'Lisez-la en entier, signez-la et remettez-la \u00e0 votre coordonnatrice, puis cochez les deux boutons.',
+    policyRule: 'Les six politiques doivent \u00eatre lues en entier ET sign\u00e9es avant tout jumelage avec un(e) a\u00een\u00e9(e).',
+    pairEither: 'Regardez la vid\u00e9o OU lisez les diapositives \u2014 l\u2019un ou l\u2019autre suffit.',
+    pairSlides: 'Diapositives', openSlides: '\u{1F4CA} Diapos',
     trainingEmpty: 'Aucune ressource ici.',
     tpillWebinar: '\u{1F393} Webinaires', tpillWtgo: '\u{1F4DA} Guides pratiques', tpillPolicies: '\u{1F4CB} Politiques',
     policiesSectionLabel: '\u{1F4CB} POLITIQUES BÉNÉVOLES',
     tsecMKicker: 'Étape 1 · Avant votre première visite', tsecMTitle: 'Formation obligatoire',
-    tsecMSub: 'Veuillez compléter chaque élément ci-dessous avant votre première visite. Ils couvrent nos politiques, la sécurité et l’essentiel d’un accompagnement respectueux.',
+    tsecMSub: 'Avant votre première visite : lisez et signez les 6 politiques bénévoles, puis regardez 3 webinaires (ou lisez leurs diapositives). Tout le reste est recommandé.',
     tsecRKicker: 'Étape 2 · Continuer d’apprendre', tsecRTitle: 'Ressources recommandées',
     tsecRSub: 'Approfondissez vos connaissances à votre rythme — vidéos, guides et documents sur le vieillissement, la démence, la communication et les soins en Islam.',
     tsecLKicker: 'Seulement si vous postulez dans un foyer de SLD de la Ville d’Ottawa', tsecLTitle: 'Documentation des foyers de soins de longue durée de la Ville d’Ottawa',
@@ -2969,7 +2983,7 @@ function doLogout() {
   apiSession = null; _myVisitsCache = null;
   if (typeof setPrivateVisitData === 'function') setPrivateVisitData({ baselines: [], former: [] });
   Object.keys(_fieldCache).forEach(k => delete _fieldCache[k]);
-  trainingCompleted = []; trainingActiveFilter = 'all';
+  trainingCompleted = []; trainingSigned = []; trainingActiveFilter = 'all';
   pendingFeedback = null; lastAssignmentRender = null;
   visitCounts = { calendar: null, baserow: null, record: null };
   visitSince  = { calendar: null, baserow: null };
@@ -3047,7 +3061,7 @@ const TRAINING_COURSES = [
     url: 'https://drive.google.com/file/d/1iFk-j60YdUWmK7jCpMwQtRM25kJxWhBE/view?usp=sharing'
   },
   {
-    id: 'tr2', level: 'mandatory', type: 'video', section: 'webinar', emoji: '🤝',
+    id: 'tr2', level: 'mandatory', type: 'video', section: 'webinar', emoji: '🤝', pair: 'tr6',
     cat:   { en: 'Best Practices',   fr: 'Meilleures pratiques' },
     title: { en: 'The Do\'s and Don\'ts with Elders as a Volunteer',
              fr: 'Les bonnes et mauvaises pratiques avec les aîné(e)s' },
@@ -3057,7 +3071,7 @@ const TRAINING_COURSES = [
     url: 'https://drive.google.com/file/d/1kbQOk5OYVVvhS_fHREUc8qUSJ6iRhAHV/view?usp=sharing'
   },
   {
-    id: 'tr6', level: 'mandatory', type: 'pdf', section: 'webinar', emoji: '📊', typeLabel: 'SLIDES',
+    id: 'tr6', level: 'mandatory', type: 'pdf', section: 'webinar', emoji: '📊', typeLabel: 'SLIDES', pairedInto: 'tr2',
     cat:   { en: 'Best Practices',   fr: 'Meilleures pratiques' },
     title: { en: 'The DO\'s AND DO\'s NOT APPROACH with ELDERLY AS A VOLUNTEER',
              fr: 'L\'approche des CHOSES À FAIRE ET À NE PAS FAIRE avec les aîné(e)s en tant que bénévole' },
@@ -3067,7 +3081,7 @@ const TRAINING_COURSES = [
     url: 'https://docs.google.com/presentation/d/165JrYv8id_fWHqAHMYypdMzEPDrpcM09/edit?usp=sharing'
   },
   {
-    id: 'tr25', level: 'mandatory', type: 'video', section: 'webinar', emoji: '⚖️',
+    id: 'tr25', level: 'mandatory', type: 'video', section: 'webinar', emoji: '⚖️', pair: 'tr26',
     cat:   { en: 'Safety & Legal',   fr: 'Sécurité et aspects juridiques' },
     title: { en: 'Legal Aspects of Volunteering — Keeping Seniors and Yourself Safe',
              fr: 'Aspects juridiques du bénévolat — Assurer votre sécurité et celle des aîné(e)s' },
@@ -3077,7 +3091,7 @@ const TRAINING_COURSES = [
     url: 'https://fathom.video/share/cJshzntrJyKZg7255m9gz3TzYPaHNgvQ'
   },
   {
-    id: 'tr26', level: 'mandatory', type: 'pdf', section: 'webinar', emoji: '📊', typeLabel: 'SLIDES',
+    id: 'tr26', level: 'mandatory', type: 'pdf', section: 'webinar', emoji: '📊', typeLabel: 'SLIDES', pairedInto: 'tr25',
     cat:   { en: 'Safety & Legal',   fr: 'Sécurité et aspects juridiques' },
     title: { en: 'Keeping Seniors and Yourself Safe — Legal and Ethical Essentials for Friendly Visiting',
              fr: 'Assurer votre sécurité et celle des aîné(e)s — L\'essentiel juridique et éthique des visites amicales' },
@@ -3239,7 +3253,7 @@ const TRAINING_COURSES = [
   },
   // ── COMING SOON — DOCUMENTS ─────────────────────────────────────────────────
   {
-    id: 'tr7', level: 'mandatory', type: 'pdf', emoji: '🛡️', comingSoon: true,
+    id: 'tr7', type: 'pdf', emoji: '🛡️', comingSoon: true,
     cat:   { en: 'Safety',           fr: 'Sécurité' },
     title: { en: 'Volunteer Safety Protocols',
              fr: 'Protocoles de sécurité pour les bénévoles' },
@@ -3307,7 +3321,30 @@ function trainingLoadProgress() {
     const validIds = TRAINING_COURSES.map(c => c.id);
     trainingCompleted = raw.filter(id => validIds.includes(id));
   } catch(e) { trainingCompleted = []; }
+  trainingLoadSigned();
 }
+
+// ── Policies: "Done reading" + "Signed" (2 Dec 2026) ────────────────────────
+// A policy counts as complete only when it is read AND signed. Signed state is
+// kept per volunteer, like reading progress.
+let trainingSigned = [];
+function trainingSignedKey() { return 'ep_training_signed_' + (currentVolunteer ? getVolunteerEmail() : 'guest'); }
+function trainingLoadSigned() {
+  try { trainingSigned = JSON.parse(localStorage.getItem(trainingSignedKey()) || '[]').filter(id => POLICY_IDS.includes(id)); }
+  catch (e) { trainingSigned = []; }
+}
+function trainingToggleSigned(id) {
+  trainingSigned = trainingSigned.includes(id) ? trainingSigned.filter(x => x !== id) : trainingSigned.concat(id);
+  try { localStorage.setItem(trainingSignedKey(), JSON.stringify(trainingSigned)); } catch (e) {}
+  renderTraining();
+  updateTrainingProgress();
+}
+const isPolicy = c => c.section === 'policies';
+// Webinar + its slides = ONE item: watching OR reading completes it
+const isPairedChild = c => !!c.pairedInto;
+function isReadDone(c) { return trainingCompleted.includes(c.id) || (!!c.pair && trainingCompleted.includes(c.pair)); }
+function isCourseComplete(c) { return isPolicy(c) ? (isReadDone(c) && trainingSigned.includes(c.id)) : isReadDone(c); }
+const visibleCourses = () => TRAINING_COURSES.filter(c => !isPairedChild(c));
 
 function trainingFilter(type, btn) {
   trainingActiveFilter = type;
@@ -3317,8 +3354,10 @@ function trainingFilter(type, btn) {
 }
 
 function trainingToggleDone(id) {
-  if (trainingCompleted.includes(id)) {
-    trainingCompleted = trainingCompleted.filter(x => x !== id);
+  const c = TRAINING_COURSES.find(x => x.id === id);
+  const ids = [id].concat(c && c.pair ? [c.pair] : []);
+  if (c ? isReadDone(c) : trainingCompleted.includes(id)) {
+    trainingCompleted = trainingCompleted.filter(x => !ids.includes(x));   // undo both halves of a pair
   } else {
     trainingCompleted.push(id);
   }
@@ -3352,15 +3391,15 @@ function trainingGroup(c) {
 }
 
 function mandatoryStats() {
-  const req  = TRAINING_COURSES.filter(c => isMandatory(c) && !c.comingSoon);
-  const done = req.filter(c => trainingCompleted.includes(c.id)).length;
+  const req  = visibleCourses().filter(c => isMandatory(c) && !c.comingSoon);
+  const done = req.filter(isCourseComplete).length;
   return { done, total: req.length, left: req.length - done };
 }
 
 function updateTrainingProgress() {
-  const available = TRAINING_COURSES.filter(c => !c.comingSoon);
+  const available = visibleCourses().filter(c => !c.comingSoon);
   const total = available.length;
-  const done  = trainingCompleted.filter(id => available.some(c => c.id === id)).length;
+  const done  = available.filter(isCourseComplete).length;
   const pct   = total > 0 ? Math.round((done / total) * 100) : 0;
   const fillEl = document.getElementById('training-progress-fill');
   const pctEl  = document.getElementById('training-progress-pct');
@@ -3372,7 +3411,7 @@ function updateTrainingProgress() {
   // Per-section progress
   const m = mandatoryStats();
   const recAvail = available.filter(c => !isMandatory(c));
-  const recDone  = recAvail.filter(c => trainingCompleted.includes(c.id)).length;
+  const recDone  = recAvail.filter(isCourseComplete).length;
   const setBar = (fillId, countId, d, tot) => {
     const f = document.getElementById(fillId), c = document.getElementById(countId);
     if (f) f.style.width = (tot ? Math.round(d / tot * 100) : 0) + '%';
@@ -3388,7 +3427,10 @@ function updateTrainingProgress() {
 }
 
 function buildCourseCard(c) {
-  const done         = trainingCompleted.includes(c.id);
+  const done         = isCourseComplete(c);
+  const readDone     = isReadDone(c);
+  const signed       = isPolicy(c) && trainingSigned.includes(c.id);
+  const pairC        = c.pair ? TRAINING_COURSES.find(x => x.id === c.pair) : null;
   const isVideo      = c.type === 'video';
   const typeStr      = c.typeLabel || (isVideo ? 'VIDEO' : 'PDF');
   const isPolicyNew  = c.section === 'policies' && !isPolicyRead(c.id);
@@ -3416,7 +3458,7 @@ function buildCourseCard(c) {
   }
 
   const lbl     = isVideo ? t('openVideo') : t('openPdf');
-  const doneBtn = done ? t('markUndo') : t('markDone');
+  const doneBtn = isPolicy(c) ? (readDone ? t('markReadUndo') : t('markRead')) : (readDone ? t('markUndo') : t('markDone'));
   return `
     <div class="course-card${done ? ' cc-done' : ''}" style="position:relative">
       ${isPolicyNew ? `<span class="new-badge">${t('badgeNew')}</span>` : ''}
@@ -3430,11 +3472,15 @@ function buildCourseCard(c) {
           <div class="course-cat">${L(c.cat)}${lvlBadge}</div>
           <div class="course-name">${L(c.title)}</div>
           ${L(c.desc) ? `<div class="course-desc">${L(c.desc)}</div>` : ''}
+          ${pairC ? `<div class="course-either">${t('pairEither')}</div>` : ''}
+          ${isPolicy(c) ? `<div class="course-either">${t('policyReadSign')}</div>` : ''}
           <div class="course-footer">
-            <span class="course-duration">${L(c.dur)}</span>
+            <span class="course-duration">${L(c.dur)}${pairC ? ' + ' + esc(t('pairSlides')) : ''}</span>
             <div class="course-actions">
               <button class="btn-course-open" data-url="${esc(c.url)}" data-id="${esc(c.id)}" onclick="trainingOpenResource(this.dataset.url, this.dataset.id)">${lbl}</button>
-              <button class="btn-course-done" data-id="${esc(c.id)}" onclick="trainingToggleDone(this.dataset.id)">${doneBtn}</button>
+              ${pairC ? `<button class="btn-course-open" data-url="${esc(pairC.url)}" data-id="${esc(pairC.id)}" onclick="trainingOpenResource(this.dataset.url, this.dataset.id)">${t('openSlides')}</button>` : ''}
+              <button class="btn-course-done${readDone ? ' is-on' : ''}" data-id="${esc(c.id)}" onclick="trainingToggleDone(this.dataset.id)">${doneBtn}</button>
+              ${isPolicy(c) ? `<button class="btn-course-done btn-course-signed${signed ? ' is-on' : ''}" data-id="${esc(c.id)}" onclick="trainingToggleSigned(this.dataset.id)">${signed ? t('markSignedUndo') : t('markSigned')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -3457,11 +3503,13 @@ function renderTrainingSection(bodyId, sectionEl, courses) {
   let html = '';
   TRAINING_GROUPS.forEach(([g, labelKey]) => {
     if (af !== 'all' && af !== g) return;
-    const items = courses.filter(c => trainingGroup(c) === g)
+    const items = courses.filter(c => trainingGroup(c) === g && !isPairedChild(c))
       // available first, coming-soon last
       .sort((a, b) => (a.comingSoon ? 1 : 0) - (b.comingSoon ? 1 : 0));
     if (!items.length) return;
-    html += `<div class="training-section-label">${t(labelKey)}</div>` + items.map(buildCourseCard).join('');
+    html += `<div class="training-section-label">${t(labelKey)}</div>`
+      + (g === 'policies' && items.some(isMandatory) ? `<div class="policy-rule">${t('policyRule')}</div>` : '')
+      + items.map(buildCourseCard).join('');
   });
   body.innerHTML = html || `<div class="training-empty">${t('trainingEmpty')}</div>`;
   // Hide a whole section when a filter leaves it empty (except "All")
@@ -3499,10 +3547,10 @@ function tsecApply() {
   });
 }
 function tsecSummaries() {
-  const avail = TRAINING_COURSES.filter(c => !c.comingSoon);
+  const avail = visibleCourses().filter(c => !c.comingSoon);
   const m = mandatoryStats();
   const rec = avail.filter(c => !isMandatory(c));
-  const recDone = rec.filter(c => trainingCompleted.includes(c.id)).length;
+  const recDone = rec.filter(isCourseComplete).length;
   const set = (id, txt, ok) => { const e = document.getElementById(id); if (e) { e.textContent = txt; e.classList.toggle('ok', !!ok); } };
   set('tsec-m-summary', (m.left === 0 ? '✓ ' : '') + t('tsecSumDone', m.done, m.total), m.left === 0);
   set('tsec-r-summary', t('tsecSumDone', recDone, rec.length), false);
@@ -3519,7 +3567,7 @@ function renderTraining() {
   renderTrainingSection('tsec-r-body', document.getElementById('tsec-recommended'), TRAINING_COURSES.filter(c => !isMandatory(c)));
 
   // Pill counts (available = not comingSoon)
-  const avail = TRAINING_COURSES.filter(c => !c.comingSoon);
+  const avail = visibleCourses().filter(c => !c.comingSoon);
   document.getElementById('tc-all').textContent = avail.length;
   ['policies', 'webinar', 'video', 'pdf', 'wtgo'].forEach(g => {
     const el = document.getElementById('tc-' + g);
