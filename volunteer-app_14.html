@@ -1152,7 +1152,7 @@ const T = {
     ltcPinLabel: 'Pinned', ltcPinTitle: 'How to apply to volunteer in City of Ottawa Long-term Care Homes',
     ltcPinSub: 'Step-by-step guide for Everpeace volunteers: choose a home, fill in the City’s online application (Better Impact), then upload your mandatory documents.',
     ltcPinOpen: 'Read the guide (PDF)', ltcPinApply: 'Apply directly:',
-    ltcHomeGarry: 'Garry J. Armstrong Home', ltcHomeChamplain: 'Centre d’accueil Champlain',
+    ltcHomeGarry: 'Garry J. Armstrong Home', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Carleton Lodge', ltcHomePeter: 'Peter D. Clark',
     ltcPinContact: 'Questions? Ann Hall, Coordinator of Volunteer Services —',
     ltcHowTitle: 'How to complete your file',
     ltcSteps: [
@@ -1180,6 +1180,7 @@ const T = {
       parental: ['Parent/Legal Guardian Consent Form (ages 14–17)', 'Only for volunteers under 18.'],
       reference: ['Reference Questions', 'Give to two references to complete.'],
       handbook: ['Long-term Care Volunteer Handbook 2026', 'Everything you need to know about volunteering in City LTC homes.'],
+      spiritual: ['Spiritual Care Guidelines', 'Respecting residents’ rights, beliefs and personal choices — expectations for everyone offering spiritual or religious support in City LTC homes.'],
       photo: ['Approved Photograph Requirements', 'Photo rules for the volunteer database and ID badge.']
     },
     tsecTodo: (n) => `⏳ ${n} required item${n!==1?'s':''} left`, tsecOk: '✓ All mandatory training completed',
@@ -1315,7 +1316,7 @@ const T = {
     ltcPinLabel: 'Épinglé', ltcPinTitle: 'Comment postuler comme bénévole dans les foyers de soins de longue durée de la Ville d’Ottawa',
     ltcPinSub: 'Guide étape par étape pour les bénévoles d’Everpeace : choisissez un foyer, remplissez la demande en ligne de la Ville (Better Impact), puis téléversez vos documents obligatoires.',
     ltcPinOpen: 'Lire le guide (PDF)', ltcPinApply: 'Postuler directement :',
-    ltcHomeGarry: 'Foyer Garry J. Armstrong', ltcHomeChamplain: 'Centre d’accueil Champlain',
+    ltcHomeGarry: 'Foyer Garry J. Armstrong', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Foyer Carleton Lodge', ltcHomePeter: 'Foyer Peter D. Clark',
     ltcPinContact: 'Questions ? Ann Hall, coordonnatrice des services bénévoles —',
     ltcHowTitle: 'Comment compléter votre dossier',
     ltcSteps: [
@@ -1343,10 +1344,11 @@ const T = {
       parental: ['Formulaire de consentement parental (14 à 17 ans)', 'Seulement pour les bénévoles de moins de 18 ans.'],
       reference: ['Questions pour les références', 'À remettre à deux références.'],
       handbook: ['Guide des bénévoles en soins de longue durée 2026', 'Tout ce qu’il faut savoir sur le bénévolat dans les foyers de SLD de la Ville.'],
+      spiritual: ['Lignes directrices en matière de soins spirituels', 'Respecter les droits, les croyances et les choix personnels des résidents — attentes envers toute personne qui offre des soins spirituels ou religieux dans les foyers de SLD de la Ville. (Document en français)'],
       photo: ['Exigences pour la photo approuvée', 'Règles pour la photo de la base de données et du badge d’identité.']
     },
     // Note: the PDFs themselves are in English (City of Ottawa originals)
-    ltcEnNote: 'Les documents sont en anglais (versions originales de la Ville d’Ottawa).',
+    ltcEnNote: 'La plupart des documents sont en anglais (versions originales de la Ville d’Ottawa); les guides bilingues et les lignes directrices sur les soins spirituels sont aussi offerts en français.',
     tsecTodo: (n) => `⏳ ${n} élément${n!==1?'s':''} obligatoire${n!==1?'s':''} restant${n!==1?'s':''}`, tsecOk: '✓ Formation obligatoire terminée',
     badgeReq: 'Obligatoire', badgeRec: 'Recommandé', badgeNew: 'NOUVEAU', comingSoon: '\u{1F6A7} Bientôt disponible',
     linkMissing: 'Ce lien n’est pas encore configuré. Contactez votre coordinatrice pour y accéder.',
@@ -3525,7 +3527,7 @@ function renderTraining() {
 // PDFs live in ./ltc-docs/. To add/replace a document: drop the PDF in that
 // folder, add a line here, and add its title/description to T.en.ltcDocs and T.fr.ltcDocs.
 const LTC_DOCS = [
-  { key: 'howto',     group: 'guide', emoji: '📌', url: './ltc-docs/10-how-to-apply.pdf' },
+  { key: 'howto',     group: 'guide', emoji: '📌', url: './ltc-docs/10-how-to-apply.pdf?v=20261202' },
   { key: 'appform',   group: 'guide', emoji: '📝', url: './ltc-docs/14-how-to-fill-application-form.pdf' },
   { key: 'reqs',      group: 'guide', emoji: '📋', url: './ltc-docs/11-application-requirements-2024.pdf' },
   { key: 'checklist', group: 'guide', emoji: '✅', url: './ltc-docs/00-checklist.pdf' },
@@ -3539,14 +3541,17 @@ const LTC_DOCS = [
   { key: 'parental',  group: 'forms', emoji: '👪', url: './ltc-docs/06-parental-consent-14-17.pdf', fillable: true, tag: 'ltcUnder18' },
   { key: 'bnav',      group: 'bi',    emoji: '🧭', url: './ltc-docs/12-navigating-better-impact.pdf' },
   { key: 'btrain',    group: 'bi',    emoji: '🎓', url: './ltc-docs/13-better-impact-training-modules.pdf' },
+  { key: 'spiritual', group: 'guide', emoji: '🕊️', url: './ltc-docs/15-spiritual-care-guidelines.pdf', urlFr: './ltc-docs/15-spiritual-care-guidelines-fr.pdf' },
   { key: 'photo',     group: 'ref',   emoji: '📷', url: './ltc-docs/09-photo-requirements.pdf' }
 ];
 
 // Pinned card at the top of the Training tab (guide + direct Better Impact links)
-const LTC_HOW_TO_APPLY = './ltc-docs/10-how-to-apply.pdf';
+const LTC_HOW_TO_APPLY = './ltc-docs/10-how-to-apply.pdf?v=20261202';
 const LTC_APPLY_LINKS = [
   { key: 'ltcHomeGarry',     url: 'https://app.betterimpact.com/PublicEnterprise/EnterpriseSearch?Keyword=garry&EnterpriseGuid=6b5969ae-d970-4d4d-9ca7-ac29de2e1493&SearchType=Keyword' },
-  { key: 'ltcHomeChamplain', url: 'https://app.betterimpact.com/PublicEnterprise/EnterpriseSearch?Keyword=champlain&EnterpriseGuid=6b5969ae-d970-4d4d-9ca7-ac29de2e1493&SearchType=Keyword' }
+  { key: 'ltcHomeChamplain', url: 'https://app.betterimpact.com/PublicEnterprise/EnterpriseSearch?Keyword=champlain&EnterpriseGuid=6b5969ae-d970-4d4d-9ca7-ac29de2e1493&SearchType=Keyword' },
+  { key: 'ltcHomeCarleton',  url: 'https://app.betterimpact.com/PublicEnterprise/EnterpriseSearch?Keyword=carleton%2BLodge&EnterpriseGuid=6b5969ae-d970-4d4d-9ca7-ac29de2e1493&SearchType=Keyword' },
+  { key: 'ltcHomePeter',     url: 'https://app.betterimpact.com/PublicEnterprise/EnterpriseSearch?Keyword=pETER&EnterpriseGuid=6b5969ae-d970-4d4d-9ca7-ac29de2e1493&SearchType=Keyword' }
 ];
 function renderLtcPinned() {
   const el = document.getElementById('ltc-pinned');
@@ -3581,7 +3586,8 @@ function renderLtcDocs() {
       const [title, desc] = (L.ltcDocs && L.ltcDocs[d.key]) || T.en.ltcDocs[d.key];
       const tags = (d.fillable ? `<span class="req-badge rec">${esc(t('ltcFillable'))}</span>` : '') +
                    (d.tag ? `<span class="req-badge req">${esc(t(d.tag))}</span>` : '');
-      return `<a class="ltc-doc" href="${d.url}" target="_blank" rel="noopener">
+      const href = (currentLang === 'fr' && d.urlFr) ? d.urlFr : d.url;
+      return `<a class="ltc-doc" href="${href}" target="_blank" rel="noopener">
         <span class="ltc-doc-icon">${d.emoji}</span>
         <span class="ltc-doc-text"><span class="ltc-doc-title">${esc(title)}</span>${tags}
           <span class="ltc-doc-desc">${esc(desc)}</span></span>
