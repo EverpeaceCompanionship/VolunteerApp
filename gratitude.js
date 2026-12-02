@@ -88,6 +88,7 @@
         { text: 'Thank you for giving not only your time but also your hearts. Your kindness makes a difference, and every visit has the potential to brighten someone’s day.', goldTail: 'May Allah bless you and reward you for your beautiful efforts. \u2665\ufe0e' }
       ],
       author: 'Dr. Razia Butt',
+      website: true, websiteAuthor: 'R.B.',   // website shows initials only
       role: 'Member, Advisory Committee'
     }
     ,{
