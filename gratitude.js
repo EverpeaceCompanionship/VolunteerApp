@@ -96,6 +96,7 @@
       text: 'Jazakum Allahu Khayran to all our wonderful volunteers for your kindness, compassion, and dedication in supporting our seniors. May Allah (SWT) reward you abundantly for every moment of care, comfort, and joy you bring into their lives.',
       highlight: 'May He bless your time and efforts and make your service a source of ongoing reward, Ameen.',
       author: 'Dr. Iman Hassan',
+      website: true, websiteAuthor: 'I.H.',   // website shows initials only
       role: 'Member, Advisory Committee'
     }
     ,{
