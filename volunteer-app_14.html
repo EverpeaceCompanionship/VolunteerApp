@@ -536,6 +536,9 @@
   .ltc-pin-btn:hover { background: #fff; }
   .ltc-pin-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; font-size: 12px; color: var(--mist); }
   .ltc-pin-apply a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .ltc-pin-more { display: block; width: 100%; margin-top: 12px; padding: 10px 12px; background: transparent; border: 1px solid var(--gold); border-radius: 4px; color: var(--gold); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: left; cursor: pointer; }
+  .ltc-pin-more:hover, .ltc-pin-more:focus-visible { background: rgba(205,174,116,.14); }
+  .ltc-pin-more small { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mist); }
   .ltc-pin-contact { font-size: 11px; color: var(--mist); margin-top: 8px; }
   .ltc-pin-contact a { color: var(--gold); }
   /* Recent Visits — tidy entries (26 Nov 2026) */
@@ -1153,6 +1156,7 @@ const T = {
     ltcPinSub: 'Step-by-step guide for Everpeace volunteers: choose a home, fill in the City’s online application (Better Impact), then upload your mandatory documents.',
     ltcPinOpen: 'Read the guide (PDF)', ltcPinApply: 'Apply directly:',
     ltcHomeGarry: 'Garry J. Armstrong Home', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Carleton Lodge', ltcHomePeter: 'Peter D. Clark',
+    ltcPinMore: (n) => `See all ${n} City of Ottawa documents`, ltcPinMoreSub: 'Forms to sign, checklist, handbook, Spiritual Care Guidelines… — further down this page, in the “City of Ottawa Long-term Care Homes Documentations” section.',
     ltcPinContact: 'Questions? Ann Hall, Coordinator of Volunteer Services —',
     ltcHowTitle: 'How to complete your file',
     ltcSteps: [
@@ -1317,6 +1321,7 @@ const T = {
     ltcPinSub: 'Guide étape par étape pour les bénévoles d’Everpeace : choisissez un foyer, remplissez la demande en ligne de la Ville (Better Impact), puis téléversez vos documents obligatoires.',
     ltcPinOpen: 'Lire le guide (PDF)', ltcPinApply: 'Postuler directement :',
     ltcHomeGarry: 'Foyer Garry J. Armstrong', ltcHomeChamplain: 'Centre d’accueil Champlain', ltcHomeCarleton: 'Foyer Carleton Lodge', ltcHomePeter: 'Foyer Peter D. Clark',
+    ltcPinMore: (n) => `Voir les ${n} documents de la Ville d’Ottawa`, ltcPinMoreSub: 'Formulaires à signer, liste de vérification, guide, lignes directrices sur les soins spirituels… — plus bas sur cette page, dans la section « Documentation des foyers de soins de longue durée de la Ville d’Ottawa ».',
     ltcPinContact: 'Questions ? Ann Hall, coordonnatrice des services bénévoles —',
     ltcHowTitle: 'Comment compléter votre dossier',
     ltcSteps: [
@@ -1419,6 +1424,10 @@ function extractVal(val) {
   return String(val).trim();
 }
 
+// Columns about ANOTHER person (emergency contact, parent, references, witness…).
+// Never read them as the volunteer's own email/phone/name (2 Dec 2026 fix:
+// two volunteers listed as each other's emergency contact got mixed up).
+const OTHER_PERSON_COL = /emergenc|urgence|\burgent|in case of|en cas d|guardian|tuteur|tutrice|\bparent|\breferences?\b|référence|reference \d|witness|t[ée]moin|\bkin\b|spouse|conjoint|relationship|lien avec|contact person|personne[- ]ressource|\bice\b/i;
 function getVolunteerField(volunteer, candidates) {
   if (!volunteer) return '';
   for (const candidate of candidates) {
@@ -1426,7 +1435,7 @@ function getVolunteerField(volunteer, candidates) {
     if (key && volunteer[key] !== null && volunteer[key] !== undefined && volunteer[key] !== '') return extractVal(volunteer[key]);
   }
   for (const candidate of candidates) {
-    const key = Object.keys(volunteer).find(k => k.toLowerCase().includes(candidate.toLowerCase()));
+    const key = Object.keys(volunteer).find(k => !OTHER_PERSON_COL.test(k) && k.toLowerCase().includes(candidate.toLowerCase()));
     if (key && volunteer[key] !== null && volunteer[key] !== undefined && volunteer[key] !== '') return extractVal(volunteer[key]);
   }
   return '';
@@ -3563,7 +3572,16 @@ function renderLtcPinned() {
     <a class="ltc-pin-btn" href="${LTC_HOW_TO_APPLY}" target="_blank" rel="noopener">${esc(t('ltcPinOpen'))} &rarr;</a>
     <div class="ltc-pin-apply"><span>${esc(t('ltcPinApply'))}</span>
       ${LTC_APPLY_LINKS.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(t(l.key))}</a>`).join('')}</div>
+    <button type="button" class="ltc-pin-more" onclick="ltcShowAllDocs()">&darr; ${esc(t('ltcPinMore', LTC_DOCS.length))}<small>${esc(t('ltcPinMoreSub'))}</small></button>
     <div class="ltc-pin-contact">${esc(t('ltcPinContact'))} <a href="mailto:ann.hall@ottawa.ca">ann.hall@ottawa.ca</a></div>`;
+}
+
+// Pinned card button → open the City LTC section further down and scroll to it
+function ltcShowAllDocs() {
+  tsecOpen = 'l';
+  tsecApply();
+  const el = document.getElementById('tsec-ltc');
+  if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
 }
 
 function renderLtcDocs() {

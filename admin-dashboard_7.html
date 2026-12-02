@@ -963,13 +963,16 @@ function extractVal(val) {
   return String(val).trim();
 }
 
+// Columns about ANOTHER person (emergency contact, parent, references, witness…) —
+// never used as the volunteer's/senior's own email, phone or name (2 Dec 2026)
+const OTHER_PERSON_COL = /emergenc|urgence|\burgent|in case of|en cas d|guardian|tuteur|tutrice|\bparent|\breferences?\b|référence|reference \d|witness|t[ée]moin|\bkin\b|spouse|conjoint|relationship|lien avec|contact person|personne[- ]ressource|\bice\b/i;
 function getVolField(row, candidates) {
   for (const c of candidates) {
     const key = Object.keys(row).find(k => k.toLowerCase() === c.toLowerCase());
     if (key && row[key] !== null && row[key] !== undefined && row[key] !== '') return extractVal(row[key]);
   }
   for (const c of candidates) {
-    const key = Object.keys(row).find(k => k.toLowerCase().includes(c.toLowerCase()) && c.length > 2);
+    const key = Object.keys(row).find(k => !OTHER_PERSON_COL.test(k) && k.toLowerCase().includes(c.toLowerCase()) && c.length > 2);
     if (key && row[key] !== null && row[key] !== undefined && row[key] !== '') return extractVal(row[key]);
   }
   return '';

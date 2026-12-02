@@ -362,6 +362,8 @@ function requireVolunteer_(r) {
   let vol;
   try { vol = getRow_(T_VOLUNTEERS, s.id); } catch (e) { throw apiError_('AUTH', 'Please sign in again'); }
   if (passwordHashOf_(vol).slice(0, 12) !== s.pv) throw apiError_('AUTH', 'Please sign in again');
+  // The email/phone used to sign in must be this volunteer's OWN (not an emergency contact's)
+  if ((s.em || s.ph) && !loginMatchScore_(vol, s.em, s.ph)) throw apiError_('AUTH', 'Please sign in again');
   if (isFormerRecord_(vol, s.em, s.ph)) throw apiError_('FORMER', 'Access removed');
   return { session: s, vol: vol };
 }
@@ -483,6 +485,13 @@ function extractVal_(val) {
   if (typeof val === 'object') return String(val.value || val.name || val.display_name || val.label || '').trim();
   return String(val).trim();
 }
+// Columns that describe ANOTHER person (emergency contact, parent/guardian,
+// references, witness, spouse…). Two volunteers can be each other's emergency
+// contact — these columns must NEVER be used to identify a volunteer, or the
+// accounts get linked to the wrong person (fixed 2 Dec 2026).
+const OTHER_PERSON_COL = /emergenc|urgence|\burgent|in case of|en cas d|guardian|tuteur|tutrice|\bparent|\breferences?\b|référence|reference \d|witness|t[ée]moin|\bkin\b|spouse|conjoint|relationship|lien avec|contact person|personne[- ]ressource|\bice\b/i;
+function isOtherPersonCol_(name) { return OTHER_PERSON_COL.test(String(name || '')); }
+
 function fieldVal_(row, candidates) {
   if (!row) return '';
   const keys = Object.keys(row);
@@ -491,46 +500,68 @@ function fieldVal_(row, candidates) {
     if (k && row[k] !== null && row[k] !== undefined && row[k] !== '') return extractVal_(row[k]);
   }
   for (const c of candidates) {
-    const k = keys.find(x => x.toLowerCase().includes(c.toLowerCase()));
+    const k = keys.find(x => !isOtherPersonCol_(x) && x.toLowerCase().includes(c.toLowerCase()));
     if (k && row[k] !== null && row[k] !== undefined && row[k] !== '') return extractVal_(row[k]);
   }
   return '';
 }
 function pickField_(fields, candidates) {
   for (const c of candidates) { const m = fields.find(f => f.toLowerCase() === c.toLowerCase()); if (m) return m; }
-  for (const c of candidates) { const m = fields.find(f => f.toLowerCase().includes(c.toLowerCase())); if (m) return m; }
+  for (const c of candidates) { const m = fields.find(f => !isOtherPersonCol_(f) && f.toLowerCase().includes(c.toLowerCase())); if (m) return m; }
   return null;
 }
 function volunteerNameOf_(vol) { return fieldVal_(vol, ['Full Legal Name', 'Name', 'Full Name', 'Nom']); }
 function firstNameOf_(vol) { return cleanVolunteerName_(volunteerNameOf_(vol)).split(' ')[0] || ''; }
 function cleanPhone_(p) { return extractVal_(p).replace(/\D/g, ''); }
 
-// Same search as the portal's old findVolunteer(): email in any "mail" column,
-// else the last 10 phone digits in any phone-like column
+// The volunteer's OWN email / phone columns only — never the emergency-contact,
+// parent, reference or witness columns (OTHER_PERSON_COL). Returns how well
+// this row matches: 0 = no, 2 = own phone/email column, 3 = the main column
+// ("Email", "Phone"…).
+const MAIN_EMAIL_COLS = ['email', 'e-mail', 'mail', 'courriel', 'email address', 'adresse courriel'];
+const MAIN_PHONE_COLS = ['phone', 'phone number', 'tel', 'téléphone', 'telephone', 'mobile', 'cell', 'cell phone'];
+function isEmailCol_(kl) { return kl.includes('mail') || kl.includes('courriel'); }
+function isPhoneCol_(kl) {
+  return kl.includes('phone') || kl.includes('tel') || kl.includes('mobile') || kl.includes('cell') ||
+    (kl.includes('number') && !kl.includes('visit'));
+}
+function loginMatchScore_(row, email, phone) {
+  const e = String(email || '').trim().toLowerCase();
+  const pd = cleanPhone_(phone).slice(-10);
+  let best = 0;
+  Object.keys(row).forEach(key => {
+    if (isOtherPersonCol_(key)) return;
+    const kl = key.toLowerCase().trim();
+    if (e && isEmailCol_(kl)) {
+      const vals = extractVal_(row[key]).toLowerCase().split(/[\s,;\/]+/).filter(Boolean);
+      if (vals.indexOf(e) >= 0) best = Math.max(best, MAIN_EMAIL_COLS.indexOf(kl) >= 0 ? 3 : 2);
+    }
+    if (pd.length >= 7 && isPhoneCol_(kl)) {
+      const last = cleanPhone_(row[key]).slice(-10);
+      if (last.length >= 7 && last === pd) best = Math.max(best, MAIN_PHONE_COLS.indexOf(kl) >= 0 ? 3 : 2);
+    }
+  });
+  return best;
+}
+function isActiveRow_(row) {
+  const k = Object.keys(row).find(x => x.toLowerCase().trim() === 'active');
+  return !!k && (row[k] === true || /^(true|yes|oui|1|✓)$/i.test(extractVal_(row[k])));
+}
+
+// Login: the row whose OWN email/phone matches. If several rows match (e.g. a
+// duplicate row), the main "Email"/"Phone" column wins, then the active row.
 function findVolunteerByLogin_(email, phone) {
   const e = String(email || '').trim().toLowerCase();
   const pd = cleanPhone_(phone);
   if (!e && pd.length < 7) return null;
-  const rows = allRows_(T_VOLUNTEERS);
-  for (const row of rows) {
-    const keys = Object.keys(row);
-    if (e) {
-      for (const key of keys) {
-        const kl = key.toLowerCase();
-        if ((kl.includes('mail') || kl.includes('email')) && extractVal_(row[key]).toLowerCase() === e) return row;
-      }
-    }
-    if (pd.length >= 7) {
-      for (const key of keys) {
-        const kl = key.toLowerCase();
-        if (kl.includes('phone') || kl.includes('tel') || kl.includes('mobile') || (kl.includes('number') && !kl.includes('visit'))) {
-          const last = cleanPhone_(row[key]).slice(-10);
-          if (last.length >= 7 && last === pd.slice(-10)) return row;
-        }
-      }
-    }
-  }
-  return null;
+  let best = null, bestScore = 0;
+  allRows_(T_VOLUNTEERS).forEach(row => {
+    let score = loginMatchScore_(row, e, pd);
+    if (!score) return;
+    score = score * 10 + (isActiveRow_(row) ? 1 : 0);
+    if (score > bestScore) { best = row; bestScore = score; }
+  });
+  return best;
 }
 
 function isFormerRecord_(vol, email, phone) {
@@ -708,10 +739,13 @@ function volunteerCalendar_(email, phone, sinceParam, withEvents) {
   const now = new Date();
   const windowStart = new Date(now.getTime() - 3 * 365 * 24 * 3600e3);   // 3 years back
   const windowEnd   = new Date(now.getTime() + 60 * 24 * 3600e3);        // 60 days ahead
+  const want = phone.replace(/\D/g, '').slice(-10);
   const matched = getVisitCalendarEvents_(windowStart, windowEnd).filter(ev => {
     const combined = ((ev.getTitle() || '') + '\n' + (ev.getDescription() || '')).toLowerCase();
-    if (email && combined.includes(email)) return true;
-    if (phone.length >= 7 && combined.replace(/\D/g, '').includes(phone.slice(-10))) return true;
+    // Whole email only ("ali@x.com" must not match "mali@x.com")
+    if (email && textEmails_(combined).indexOf(email) >= 0) return true;
+    // Whole phone number only (each number separately, not all digits glued together)
+    if (want.length >= 7 && textPhones_(combined).indexOf(want) >= 0) return true;
     return false;
   });
   const confirmedCutoff = new Date(now.getTime() - COMPLETED_THRESHOLD_HOURS * 3600e3);
@@ -745,6 +779,14 @@ function volunteerCalendar_(email, phone, sinceParam, withEvents) {
   };
   if (withEvents) { out.upcoming = upcoming.slice(0, 10); out.recentCompleted = completed.slice(0, 5); }
   return out;
+}
+
+function textEmails_(text) {
+  return (String(text || '').toLowerCase().match(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/g) || []);
+}
+function textPhones_(text) {
+  return (String(text || '').match(/\+?\d[\d\s().\-]{5,}\d/g) || [])
+    .map(x => x.replace(/\D/g, '').slice(-10)).filter(x => x.length >= 7);
 }
 
 // "Visit with Sr. Fatima" · "Senior: Fatima Al-Hassan" · "Aîné(e): Fatima Al-Hassan"
