@@ -109,8 +109,23 @@
       author: 'Sr. Faiza Ahmed-Hassan',
       role: 'Counselor Member, Advisory Committee'
     }
-    // Vice-Chair (Br. Abdulhay Wabafiyebazu), 5 Dec: { day: 9, text: '…', author: '…', role: 'Vice-Chair, Board of Directors' },
-    // General team message for the website (added on Dec 5): { day: 9, website: true, text: '…', author: 'The Everpeace Companionship Team', role: '…' },
+    ,{
+      day: 9,
+      website: true,   // full name on the website too (Nadia, Dec 4)
+      text: 'May Allah reward you for providing care to our elders who are far too often neglected.',
+      author: 'Br. Marc (Abdul Hay) Wabafiyebazu',
+      role: 'Vice-Chair & Treasurer, Board of Directors'
+    }
+    ,{
+      day: 9,
+      website: true,
+      paragraphs: [
+        { text: 'To every volunteer who so generously gives their time, presence and heart: through your companionship, our elders are honored, remembered and surrounded with dignity and belonging.', goldTail: 'May your kindness return to you in abundance.' },
+        { text: 'À chaque bénévole qui offre si généreusement son temps, sa présence et son cœur : grâce à votre compagnie, nos aînés sont honorés, entourés de dignité et d’un véritable sentiment d’appartenance. Que votre bonté vous revienne en abondance.', style: 'italic' }
+      ],
+      author: 'The Everpeace Companionship Team',
+      role: 'L’équipe d’Everpeace Companionship'
+    }
   ];
 
   var STR = {
