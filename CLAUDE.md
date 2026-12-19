@@ -301,7 +301,9 @@ Website, portal and dashboard all follow the Everpeace thank-you card (Internati
 - "Generate Calendar Event →" → produces copy-ready Google Calendar event description
 - **"📨 Send to Volunteer Portal"** → saves to Visits table as 'Upcoming' with JSON in Notes field
 - Confirmation: "✓ Saved! The volunteer will see this in their My Visit tab"
-- Session list of proposed matches (not saved, cleared on close)
+- Session list of proposed matches (cleared on close; each line says Sent / Not sent to portal)
+- **Matches Sent to the Volunteer Portal:** all `Upcoming` rows of the Visits table (next ones first, past ones folded)
+- **Erase a mistaken entry — ADMIN ONLY (18 Dec 2026):** "Erase" button on session matches, portal matches and the Visit Log, with a confirmation box. Shown only when `adminLogin` returns `role: 'admin'` (ADMIN_PASSWORD); the server action `adminDeleteVisit` → `requireOwner_` refuses the coordinator account and volunteers. It re-checks volunteer + date before deleting. Needs the **delete** permission on the Visits table only for the Baserow token. Never widen this to the coordinator or to other tables. Does NOT touch Google Calendar: a visit that is also there must be deleted there too. Never replace erasing by a "Cancelled" status: every non-`Upcoming` row counts as a visit.
 
 ---
 

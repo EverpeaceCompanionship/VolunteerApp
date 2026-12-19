@@ -384,6 +384,19 @@
   .app-footer .btn-outline { border-width: 1px; }
   .dash-footer .footer-tagline, .app-footer .footer-tagline { font-family: 'Great Vibes', cursive; font-style: normal; font-size: 27px; line-height: 1.2; }
   .assignment-card::before { width: 18px; height: 18px; border-radius: 0; box-shadow: none; top: 22px; right: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0Q7 7 14 7Q7 7 7 14Q7 7 0 7Q7 7 7 0Z' fill='%23CDAE74'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* ERASE A MISTAKEN ENTRY (admin only) */
+  .btn-erase { background: transparent; border: 1px solid var(--red); color: var(--red); min-height: 32px; padding: 4px 12px; font-size: 12px; white-space: nowrap; }
+  .btn-erase:hover { background: var(--red); color: #fff; }
+  .match-row { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .match-row-who { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+  .match-row-who span { color: var(--text-secondary); font-weight: 400; }
+  .match-row-meta { font-size: 11px; color: var(--text-secondary); }
+  .match-row-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .erase-modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(3,14,36,.6); align-items: center; justify-content: center; padding: 18px; }
+  .erase-modal.show { display: flex; }
+  .erase-box { background: var(--cream); border: 1px solid var(--gold); border-radius: 10px; max-width: 460px; width: 100%; padding: 24px; max-height: 90vh; overflow: auto; }
+  .erase-what { border: 1px solid var(--border); background: var(--white); border-radius: 6px; padding: 12px 14px; margin: 12px 0; }
 </style>
 </head>
 <body>
@@ -634,10 +647,17 @@
       <!-- RECENT PROPOSED MATCHES -->
       <div class="card">
         <h3 class="card-title">Proposed Matches (This Session)</h3>
-        <p class="card-sub">Matches you created during this session. Not saved — copy them before you leave.</p>
+        <p class="card-sub">Matches you created during this session. This list clears when you leave; matches sent to the portal stay in the list below.</p>
         <div id="proposed-matches">
           <p class="no-avail-note">No matches proposed yet.</p>
         </div>
+      </div>
+
+      <!-- MATCHES SENT TO THE PORTAL (from the Visits table) -->
+      <div class="card">
+        <h3 class="card-title">Matches Sent to the Volunteer Portal</h3>
+        <p class="card-sub">Every upcoming match volunteers can see in <strong>My Visit</strong>, including ones sent on another day.</p>
+        <div id="portal-matches"><p class="no-avail-note">Loading...</p></div>
       </div>
     </div>
 
@@ -703,6 +723,20 @@
     <span>Adopt a Muslim Senior &middot; Coordinator tools</span>
   </footer>
 </div><!-- /container -->
+
+<!-- ERASE CONFIRMATION (admin only) -->
+<div class="erase-modal" id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-title">
+  <div class="erase-box">
+    <h3 class="card-title" id="erase-title">Erase this entry?</h3>
+    <div class="erase-what" id="erase-what"></div>
+    <p style="font-size:13px;color:var(--text-secondary)" id="erase-note"></p>
+    <div id="erase-error" style="font-size:13px;color:var(--red);margin-top:10px;display:none"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn btn-primary btn-sm" id="erase-keep" onclick="closeErase()">Keep it</button>
+      <button class="btn btn-erase btn-sm" id="erase-yes" onclick="confirmErase()">Yes, erase it</button>
+    </div>
+  </div>
+</div>
 
 <script src="visit-counts.js?v=12"></script>
 <script>
@@ -801,6 +835,7 @@ let currentFilter    = 'all';
 let allVisits        = [];
 let visitFields      = [];
 let visitLogFilter   = 'all';
+let isAdminRole      = false;   // true only for ADMIN_PASSWORD (the server checks again before erasing)
 
 // ============================================================
 // LOGIN
@@ -822,6 +857,7 @@ async function doLogin() {
   }
   if (out && out.session) {
     apiSession = out.session;
+    isAdminRole = out.role === 'admin';
     document.getElementById('pin-input').value = '';
     // Visit baselines + former-volunteer list (private — never in the public files)
     if (typeof setPrivateVisitData === 'function') setPrivateVisitData(out.privateData);
@@ -849,6 +885,7 @@ async function loadAll() {
   await Promise.all([loadVolunteers(), loadSeniors()]);
   renderCalendar(); // Build calendar once both datasets are ready
   await loadTotalVisits();
+  renderPortalMatches();
   renderVisitLog();
   renderLiveCounts();
 }
@@ -1200,7 +1237,9 @@ function generateMatch() {
   sendBtn.disabled = false; sendBtn.innerHTML = '&#128228; Send to Volunteer Portal';
 
   // Add to session list
-  proposedMatches.unshift({ vol: volName, senior: senName, date: dateStr, time: startTime + ' – ' + endTime });
+  const entry = { vol: volName, senior: senName, date: dateStr, time: startTime + ' – ' + endTime, row: null };
+  window._currentMatch.entry = entry;
+  proposedMatches.unshift(entry);
   renderProposedMatches();
 
   document.getElementById('match-output').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1238,7 +1277,14 @@ async function saveMatchToPortal() {
     put(['Location','Address','Facility'], m.senFacility || '');
     put(['Time','Visit Time','Heure'],     timeStr);
 
-    await api('adminCreateVisit', { row: payload });
+    const saved = await api('adminCreateVisit', { row: payload });
+    if (saved.row && saved.row.id) {   // remember the saved row, so the admin can erase it if it was a mistake
+      if (m.entry) m.entry.row = saved.row;
+      if (!visitFields.length) visitFields = fields;
+      allVisits.push(saved.row);
+      renderProposedMatches();
+      renderPortalMatches();
+    }
     document.getElementById('save-confirm').style.display = 'block';
     document.getElementById('save-error').style.display   = 'none';
     btn.textContent = '✓ Sent!';
@@ -1255,13 +1301,133 @@ function renderProposedMatches() {
     document.getElementById('proposed-matches').innerHTML = '<p class="no-avail-note">No matches proposed yet.</p>'; return;
   }
   document.getElementById('proposed-matches').innerHTML = proposedMatches.map((m, i) => `
-    <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+    <div class="match-row">
       <div>
-        <div style="font-size:13px;font-weight:700;color:var(--green-dark)">${m.vol} <span style="color:var(--text-secondary);font-weight:400">with</span> ${m.senior}</div>
-        <div style="font-size:11px;color:var(--text-secondary)">${m.date} &middot; ${m.time}</div>
+        <div class="match-row-who">${esc(m.vol)} <span>with</span> ${esc(m.senior)}</div>
+        <div class="match-row-meta">${esc(m.date)} &middot; ${esc(m.time)} &middot; ${m.row ? 'Sent to portal' : 'Not sent to portal'}</div>
       </div>
-      <span style="font-size:18px">&#129309;</span>
+      <div class="match-row-side">
+        <span style="font-size:18px">&#129309;</span>
+        ${isAdminRole ? `<button class="btn btn-erase btn-sm" onclick="askEraseProposed(${i})">Erase</button>` : ''}
+      </div>
     </div>`).join('');
+}
+
+// ── Matches already in the portal (Visits table, Status = Upcoming) ──
+function visitRowInfo(r) {
+  const F = (c) => findBestFieldAdmin(visitFields, c);
+  const val = (c, d) => extractVal(r[F(c) || d]);
+  let info = {};
+  try { const p = JSON.parse(val(['Notes','Visit Notes'], 'Notes')); if (p && typeof p === 'object') info = p; } catch (e) {}
+  const statusF = F(['Status','Statut','Visit Status']);
+  return {
+    rawVol:  val(['Volunteer','Volunteer Name','Bénévole'], 'Volunteer'),
+    rawDate: val(['Date','Visit Date'], 'Date'),
+    senior:  info.seniorName || val(['Senior','Senior Name'], 'Senior'),
+    time:    info.time || '',
+    upcoming: statusF ? extractVal(r[statusF]).toLowerCase() === 'upcoming'
+                      : Object.values(r).some(v => extractVal(v).toLowerCase() === 'upcoming')
+  };
+}
+function prettyDate(d) {
+  return /^\d{4}-\d{2}-\d{2}/.test(d)
+    ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric', year:'numeric' }) : (d || '–');
+}
+function renderPortalMatches() {
+  const box = document.getElementById('portal-matches');
+  if (!box) return;
+  const today = localISO();
+  const all = allVisits.map(r => Object.assign({ id: r.id }, visitRowInfo(r))).filter(x => x.upcoming);
+  const next = all.filter(x => !x.rawDate || x.rawDate.slice(0, 10) >= today).sort((a, b) => a.rawDate.localeCompare(b.rawDate));
+  const past = all.filter(x => !next.includes(x)).sort((a, b) => b.rawDate.localeCompare(a.rawDate));
+  const line = x => `
+    <div class="match-row">
+      <div>
+        <div class="match-row-who">${esc(cleanVolunteerName(x.rawVol) || '–')} <span>with</span> ${esc(x.senior || '–')}</div>
+        <div class="match-row-meta">${esc(prettyDate(x.rawDate))}${x.time ? ' &middot; ' + esc(x.time) : ''}</div>
+      </div>
+      <div class="match-row-side">${eraseButton(x.id)}</div>
+    </div>`;
+  const wasOpen = !!box.querySelector('details[open]');
+  box.innerHTML = (next.length ? next.map(line).join('') : '<p class="no-avail-note">No upcoming matches in the portal.</p>')
+    + (past.length ? `<details style="margin-top:12px"${wasOpen ? ' open' : ''}><summary style="cursor:pointer;font-size:13px;color:var(--text-secondary)">Past matches (${past.length})</summary>${past.map(line).join('')}</details>` : '');
+}
+
+// ── Erase a mistaken match / visit — ADMIN ONLY ──────────────
+// The button is shown to the admin account only, and the secure server refuses
+// anyone else (adminDeleteVisit → requireOwner_), even if the page is tampered with.
+let eraseTarget = null;   // { row } = saved in Baserow · { entry } = session list
+let eraseBusy = false;
+
+function eraseButton(id) {
+  return isAdminRole && id ? `<button class="btn btn-erase btn-sm" onclick="askEraseVisit(${Number(id)})">Erase</button>` : '';
+}
+function askEraseProposed(i) {
+  const entry = proposedMatches[i];
+  if (entry) openErase({ entry, row: entry.row }, entry.vol, entry.senior, `${entry.date} · ${entry.time}`);
+}
+function askEraseVisit(id) {
+  const row = allVisits.find(r => r.id === id);
+  if (!row) return;
+  const x = visitRowInfo(row);
+  openErase({ row, entry: proposedMatches.find(m => m.row && m.row.id === id) || null },
+    cleanVolunteerName(x.rawVol), x.senior, prettyDate(x.rawDate) + (x.time ? ' · ' + x.time : ''));
+}
+function openErase(target, vol, senior, when) {
+  if (!isAdminRole || eraseBusy) return;
+  eraseTarget = target;
+  document.getElementById('erase-what').innerHTML =
+    `<div class="match-row-who">${esc(vol || '–')} <span>with</span> ${esc(senior || '–')}</div><div class="match-row-meta">${esc(when)}</div>`;
+  document.getElementById('erase-note').textContent = target.row
+    ? 'It will disappear from the volunteer’s portal and from the visit counts. If this visit is also in Google Calendar, delete it there too. An erased entry can be restored from the Baserow Trash for a few days.'
+    : 'This match was not sent to the portal, so it is only removed from this list.';
+  document.getElementById('erase-error').style.display = 'none';
+  document.getElementById('erase-modal').classList.add('show');
+  document.getElementById('erase-keep').focus();
+}
+function closeErase() {
+  if (eraseBusy) return;
+  eraseTarget = null;
+  document.getElementById('erase-modal').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeErase(); });
+
+async function confirmErase() {
+  const target = eraseTarget;
+  if (!target || eraseBusy) return;
+  const btn = document.getElementById('erase-yes');
+  const errBox = document.getElementById('erase-error');
+  eraseBusy = true; btn.disabled = true; btn.textContent = 'Erasing...';
+  errBox.style.display = 'none';
+  let failed = '';
+  if (target.row) {
+    const x = visitRowInfo(target.row);
+    try {
+      await api('adminDeleteVisit', { id: target.row.id, volunteer: x.rawVol, date: x.rawDate });
+    } catch (e) {
+      if (e.code !== 'NOT_FOUND') failed = e.message;   // NOT_FOUND = already erased: just refresh the lists
+    }
+  }
+  eraseBusy = false; btn.disabled = false; btn.textContent = 'Yes, erase it';
+  if (failed) {
+    errBox.textContent = 'Not erased: ' + failed;
+    errBox.style.display = 'block';
+    return;
+  }
+  closeErase();
+  if (target.entry) {
+    proposedMatches = proposedMatches.filter(m => m !== target.entry);
+    if (window._currentMatch && window._currentMatch.entry === target.entry) {   // don't leave it ready to send again
+      window._currentMatch = null;
+      document.getElementById('match-output').classList.remove('show');
+    }
+  }
+  if (target.row) allVisits = allVisits.filter(r => r.id !== target.row.id);
+  renderProposedMatches(); renderPortalMatches(); renderVisitLog(); renderLiveCounts();
+  if (target.row) {   // refresh "Total Visits" from the server
+    await loadTotalVisits();
+    renderPortalMatches(); renderVisitLog(); renderLiveCounts();
+  }
 }
 
 async function copyEventDetails() {
@@ -1727,7 +1893,7 @@ function renderVisitLog() {
     const first = /first/i.test(typeVal) || /^\[first visit\]/i.test(notes);
     const fu = fuF ? extractVal(r[fuF]) : '';
     return {
-      vol: cleanVolunteerName(extractVal(r[volF])), sen: extractVal(r[senF]), date: extractVal(r[dateF]),
+      id: r.id, vol: cleanVolunteerName(extractVal(r[volF])), sen: extractVal(r[senF]), date: extractVal(r[dateF]),
       dur: extractVal(r[durF]), mood: moodF ? extractVal(r[moodF]) : '',
       notes: notes.replace(/^\[first visit\]\s*/i, ''), first,
       flag: !!fu && !/^no\b/i.test(fu), fu
@@ -1756,6 +1922,7 @@ function renderVisitLog() {
           ${r.first
             ? `<a class="tag tag-first" href="${FORM_FIRST_VISIT}" target="_blank" rel="noopener">&#127775; First visit · satisfaction survey</a>`
             : `<a class="tag tag-reg" href="${FORM_REGULAR_VISIT}" target="_blank" rel="noopener">&#128172; Regular feedback form</a>`}
+          ${eraseButton(r.id)}
         </div>
       </div>
       <div style="margin-top:6px">

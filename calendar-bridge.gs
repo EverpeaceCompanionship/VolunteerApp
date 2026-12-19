@@ -134,6 +134,7 @@ const ACTIONS = {
   adminLogin:      (r) => actAdminLogin_(r),
   adminRows:       (r) => actAdminRows_(r),
   adminCreateVisit:(r) => actAdminCreateVisit_(r),
+  adminDeleteVisit:(r) => actAdminDeleteVisit_(r),   // ADMIN_PASSWORD only (not the coordinator account)
   adminCalendar:   (r) => actAdminCalendar_(r),
 };
 
@@ -291,7 +292,8 @@ function actAdminLogin_(r) {
   if (!hit) { recordFailure_('admin', 10); throw apiError_('WRONG_PASSWORD', 'Incorrect password'); }
   clearFailures_('admin');
   const session = sign_({ r: 'a', who: hit[0], pv: adminPasswordVersion_(hit[0]), exp: Date.now() + ADMIN_SESSION_HOURS * 3600e3 });
-  return { session: session, privateData: { baselines: privateBaselines_(), former: privateFormer_() } };
+  // role: lets the dashboard show the Erase buttons to the admin only (the server checks again on every erase)
+  return { session: session, role: hit[0], privateData: { baselines: privateBaselines_(), former: privateFormer_() } };
 }
 
 function actAdminRows_(r) {
@@ -306,6 +308,38 @@ function actAdminCreateVisit_(r) {
   requireAdmin_(r);
   const row = cleanRow_(r.row, tableFields_(T_VISITS));
   return { row: createRow_(T_VISITS, row) };
+}
+
+// Erase ONE mistaken match / visit — admin account only.
+// The page sends the volunteer and date it is showing; if the row no longer
+// says the same thing, nothing is erased. Baserow keeps erased rows in its Trash
+// for a few days, so a wrong erase can be restored there.
+function actAdminDeleteVisit_(r) {
+  const s = requireOwner_(r);
+  const id = Number(r.id);
+  if (!Number.isInteger(id) || id < 1) throw apiError_('BAD_REQUEST', 'Invalid visit');
+  let row;
+  try { row = getRow_(T_VISITS, id); }
+  catch (e) {
+    if (/ 404: /.test(String(e && e.message))) throw apiError_('NOT_FOUND', 'This entry was already erased.');
+    throw e;
+  }
+  const fields = Object.keys(row);
+  const volF  = pickField_(fields, ['Volunteer', 'Volunteer Name', 'Bénévole', 'Nom Bénévole']);
+  const dateF = pickField_(fields, ['Date', 'Visit Date', 'Date de Visite']);
+  const same = (f, sent) => extractVal_(f ? row[f] : '') === String(sent == null ? '' : sent).trim();
+  if (!same(volF, r.volunteer) || !same(dateF, r.date)) {
+    throw apiError_('CHANGED', 'This entry changed since the page was loaded. Reload the dashboard and try again.');
+  }
+  try { deleteRow_(T_VISITS, id); }
+  catch (e) {
+    if (/ (401|403): /.test(String(e && e.message))) {
+      throw apiError_('NO_DELETE_PERMISSION', 'The Baserow token is not allowed to delete rows yet (Calls and visits Follow-up table).');
+    }
+    throw e;
+  }
+  console.log('Visit row ' + id + ' erased by ' + s.who);
+  return { erased: id };
 }
 
 // Live Visit Counter — counts only (no event details)
@@ -371,6 +405,13 @@ function requireVolunteer_(r) {
 function requireAdmin_(r) {
   const s = readSession_(r.session);
   if (s.r !== 'a' || s.pv !== adminPasswordVersion_(s.who)) throw apiError_('AUTH', 'Please sign in again');
+  return s;
+}
+
+// Admin account only — the coordinator account and volunteers are refused
+function requireOwner_(r) {
+  const s = requireAdmin_(r);
+  if (s.who !== 'admin') throw apiError_('FORBIDDEN', 'Only the admin can erase an entry.');
   return s;
 }
 
@@ -452,6 +493,9 @@ function createRow_(table, data) {
 }
 function updateRow_(table, id, data) {
   return brRequest_('patch', BASEROW_API + '/database/rows/table/' + table + '/' + Number(id) + '/?user_field_names=true', data);
+}
+function deleteRow_(table, id) {
+  return brRequest_('delete', BASEROW_API + '/database/rows/table/' + table + '/' + Number(id) + '/');
 }
 function tableFields_(table, noCache) {
   const cache = CacheService.getScriptCache();
