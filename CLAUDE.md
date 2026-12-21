@@ -178,7 +178,7 @@ EMAILJS_TEMPLATE_ID = ''
 - 2-step indicator: **1. Visit & feedback → 2. Done / First-visit survey**
 - "This was my first visit" checkbox — pre-ticked automatically when no previous visit is known (calendar + Baserow), volunteer can override
 - After saving, the matching Google Form is highlighted ("Your next step"):
-  - First visit → `FORM_FIRST_VISIT` https://forms.gle/xUmDwYpviEaCuQvp8 (volunteer satisfaction survey)
+  - First visit → `FORM_FIRST_VISIT` https://forms.gle/45G7G84wNERoETx9A (first-visit long form, 20 Dec 2026; replaced the old xUmDwYpviEaCuQvp8 survey). After a first visit is saved, a POP-UP (`#fv-modal`, `openFirstVisitModal()`) opens with a real link to this form (a link, not window.open, so phones/pop-up blockers can't stop it); the feedback card below stays as a fallback.
   - Every other visit → `FORM_REGULAR_VISIT` https://forms.gle/PXTvC8NX9MUT8WbVA (regular feedback)
   - Pending/opened state kept in localStorage `ep_feedback_{email|phone}`
 - Visit type saved to a `Visit Type` column if one exists; otherwise Notes is prefixed with `[First visit]` (the dashboard reads either)
