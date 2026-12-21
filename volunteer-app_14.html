@@ -560,6 +560,16 @@
   .vh-more { background: none; border: none; padding: 4px 0 0; font-family: 'EB Garamond', Georgia, serif; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-dark); cursor: pointer; }
   .vh-more:hover { text-decoration: underline; }
   .visit-dot { margin-top: 7px; }
+
+/* FIRST-VISIT POP-UP (20 Dec 2026) */
+.fv-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,22,53,.62)}
+.fv-modal.open{display:flex}
+.fv-modal-box{background:var(--cream,#FBF7EE);max-width:440px;width:100%;padding:26px 22px 20px;border-radius:6px;outline:1px solid var(--gold,#CDAE74);outline-offset:-7px;box-shadow:0 18px 50px rgba(3,14,36,.35);text-align:center;font-family:'EB Garamond',serif;color:var(--charcoal,#1A2238)}
+.fv-modal-icon{font-size:30px;line-height:1;margin-bottom:8px}
+.fv-modal-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:26px;color:var(--green-dark,#051635);margin:0 0 8px}
+.fv-modal-text{font-size:16px;line-height:1.5;margin:0 0 18px;color:var(--text-secondary,#474D5E)}
+.fv-modal-go{display:block;text-decoration:none;text-align:center;margin-bottom:10px}
+.fv-modal-later{background:none;border:none;color:var(--gold-dark,#86662E);font-family:inherit;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:8px}
 </style>
 </head>
 <body>
@@ -863,7 +873,7 @@
         <h3 class="card-title" id="fb-title">One last step</h3>
         <p class="card-sub" id="fb-sub" style="margin-bottom:4px">Please complete this short survey. It takes 2–3 minutes and helps us support you and our seniors.</p>
         <div id="fb-alert"></div>
-        <a class="fb-option" id="fb-first" href="https://forms.gle/xUmDwYpviEaCuQvp8" target="_blank" rel="noopener" onclick="markFeedbackOpened('first')">
+        <a class="fb-option" id="fb-first" href="https://forms.gle/45G7G84wNERoETx9A" target="_blank" rel="noopener" onclick="markFeedbackOpened('first')">
           <span class="fb-option-icon">&#127775;</span>
           <span class="fb-option-body">
             <span class="fb-option-title"><span id="fb-first-title">First-Visit Satisfaction Survey</span><span class="fb-tag" id="fb-first-tag" style="display:none"></span></span>
@@ -1037,7 +1047,7 @@ const EMAILJS_TEMPLATE_ID = '';   // e.g. 'template_od7i24m'
 // ============================================================
 // CONNECTED LINKS — post-visit forms, dashboard, website
 // ============================================================
-const FORM_FIRST_VISIT   = 'https://forms.gle/xUmDwYpviEaCuQvp8';  // Post first-time visit — volunteer satisfaction survey
+const FORM_FIRST_VISIT   = 'https://forms.gle/45G7G84wNERoETx9A';  // First-visit long form (20 Dec 2026; replaces xUmDwYpviEaCuQvp8)
 const FORM_REGULAR_VISIT = 'https://forms.gle/PXTvC8NX9MUT8WbVA';  // Post visit — regular volunteer feedback
 // "Post visit - Regular volunteer feedback" — answers from Log Visit are sent here automatically
 // (entry ids read from the live form on 5 Nov 2026; if a question is changed in Google Forms, update its id here)
@@ -1206,7 +1216,7 @@ const T = {
     linkMissing: 'This resource link has not been set up yet. Contact your coordinator for access.',
     step1: 'Visit & feedback', step2: 'Done',
     firstVisitLabel: 'This was my first visit with Everpeace Companionship',
-    firstVisitHint: "We'll ask you to complete the first-time volunteer satisfaction survey.",
+    firstVisitHint: "After saving, the first-visit form opens for you to complete.",
     regularVisitHint: "We'll ask you to complete the regular visit feedback form.",
     fbTitle: 'Share Your Feedback',
     fbSub: 'After every visit, please complete the matching feedback form. It takes 2–3 minutes and helps us support you and our seniors.',
@@ -1234,11 +1244,14 @@ const T = {
     qLtc: 'Do you think we need a Muslim long-term care home in Ottawa?', qLtcYes: 'Yes, definitely', qLtcNo: 'No',
     qMoment: "A moment you'd like to share?", qOptional: '(optional)',
     qMomentPh: 'A memory, a smile, a conversation — anything that stood out.',
-    fvNote: "First visit: after saving, you'll complete the short first-visit satisfaction survey instead of the questions above.",
-    btnLogFirst: 'Log Visit & Continue to Survey',
+    fvNote: "First visit: the feedback questions are replaced by the first-visit form, which opens right after you save.",
+    btnLogFirst: 'Log Visit & Open the First-Visit Form',
+    fvModalTitle: 'Welcome — one last step',
+    fvModalText: 'Your first visit is saved. Because this was your first visit, please complete the first-visit form now. It tells us more about you and your experience.',
+    fvModalGo: 'Open the first-visit form', fvModalLater: 'Later',
     needFeedback: 'Please answer the 4 feedback questions (the shared moment is optional).',
     logSuccessAll: 'Thank you! Your visit and your feedback were both submitted. Barakallah feek!',
-    logSuccessFirst: 'Visit logged. One last step: please complete the first-visit survey below.',
+    logSuccessFirst: 'Visit logged. One last step: please complete the first-visit form.',
     logSuccessNoForm: 'Visit logged. We could not send your feedback automatically — please use the form below.',
     step2Done: 'Done', step2First: 'First-visit survey', step2Form: 'Feedback form',
     fbLastTitle: 'One last step',
@@ -1382,7 +1395,7 @@ const T = {
     linkMissing: 'Ce lien n’est pas encore configuré. Contactez votre coordinatrice pour y accéder.',
     step1: 'Visite et r\u00e9troaction', step2: 'Termin\u00e9',
     firstVisitLabel: 'C’était ma première visite avec Everpeace Companionship',
-    firstVisitHint: 'Nous vous demanderons de remplir le sondage de satisfaction de première visite.',
+    firstVisitHint: 'Apr\u00e8s l\u2019enregistrement, le formulaire de premi\u00e8re visite s\u2019ouvre pour que vous le remplissiez.',
     regularVisitHint: 'Nous vous demanderons de remplir le formulaire de rétroaction régulier.',
     fbTitle: 'Donnez votre avis',
     fbSub: 'Après chaque visite, veuillez remplir le formulaire correspondant. Cela prend 2 à 3 minutes et nous aide à vous soutenir, vous et nos aîné(e)s.',
@@ -1410,11 +1423,14 @@ const T = {
     qLtc: 'Pensez-vous qu\u2019Ottawa a besoin d\u2019un centre de soins de longue dur\u00e9e musulman ?', qLtcYes: 'Oui, absolument', qLtcNo: 'Non',
     qMoment: 'Un moment que vous aimeriez partager ?', qOptional: '(facultatif)',
     qMomentPh: 'Un souvenir, un sourire, une conversation \u2014 tout ce qui vous a marqu\u00e9.',
-    fvNote: 'Premi\u00e8re visite : apr\u00e8s l\u2019enregistrement, vous remplirez le court sondage de premi\u00e8re visite au lieu des questions ci-dessus.',
-    btnLogFirst: 'Enregistrer et passer au sondage',
+    fvNote: 'Premi\u00e8re visite : les questions de r\u00e9troaction sont remplac\u00e9es par le formulaire de premi\u00e8re visite, qui s\u2019ouvre d\u00e8s l\u2019enregistrement.',
+    btnLogFirst: 'Enregistrer et ouvrir le formulaire de premi\u00e8re visite',
+    fvModalTitle: 'Bienvenue \u2014 derni\u00e8re \u00e9tape',
+    fvModalText: 'Votre premi\u00e8re visite est enregistr\u00e9e. Comme c\u2019\u00e9tait votre premi\u00e8re visite, veuillez remplir maintenant le formulaire de premi\u00e8re visite. Il nous en apprend davantage sur vous et votre exp\u00e9rience.',
+    fvModalGo: 'Ouvrir le formulaire de premi\u00e8re visite', fvModalLater: 'Plus tard',
     needFeedback: 'Veuillez r\u00e9pondre aux 4 questions de r\u00e9troaction (le moment partag\u00e9 est facultatif).',
     logSuccessAll: 'Merci ! Votre visite et votre r\u00e9troaction ont bien \u00e9t\u00e9 envoy\u00e9es. Barakallah feek!',
-    logSuccessFirst: 'Visite enregistr\u00e9e. Derni\u00e8re \u00e9tape : remplissez le sondage de premi\u00e8re visite ci-dessous.',
+    logSuccessFirst: 'Visite enregistr\u00e9e. Derni\u00e8re \u00e9tape : remplissez le formulaire de premi\u00e8re visite.',
     logSuccessNoForm: 'Visite enregistr\u00e9e. Votre r\u00e9troaction n\u2019a pas pu \u00eatre envoy\u00e9e automatiquement \u2014 utilisez le formulaire ci-dessous.',
     step2Done: 'Termin\u00e9', step2First: 'Sondage 1re visite', step2Form: 'Formulaire',
     fbLastTitle: 'Derni\u00e8re \u00e9tape',
@@ -1634,7 +1650,7 @@ function applyTranslations() {
     'log-sub': 'logSubNew', 'q-experience': 'qExperience', 'q-experience-lo': 'qExpLo', 'q-experience-hi': 'qExpHi',
     'q-happy': 'qHappy', 'q-happy-lo': 'qHappyLo', 'q-happy-hi': 'qHappyHi', 'q-happy-hint': 'qHappyHint',
     'q-meaningful': 'qMeaningful', 'q-meaningful-lo': 'qMeanLo', 'q-meaningful-hi': 'qMeanHi',
-    'q-ltc': 'qLtc', 'q-ltc-yes': 'qLtcYes', 'q-ltc-no': 'qLtcNo', 'fv-note-text': 'fvNote',
+    'q-ltc': 'qLtc', 'q-ltc-yes': 'qLtcYes', 'q-ltc-no': 'qLtcNo', 'fv-note-text': 'fvNote', 'fv-modal-title': 'fvModalTitle', 'fv-modal-text': 'fvModalText', 'fv-modal-go': 'fvModalGo', 'fv-modal-later': 'fvModalLater',
     'fb-title': 'fbLastTitle', 'fb-sub': 'fbLastSub',
     'link-website-label': 'linkWebsite', 'link-dashboard-label': 'linkDashboard',
     'btn-change-pw': 'btnChangePw', 'btn-cancel-change-pw': 'btnCancelChangePw', 'btn-save-pw': 'btnSavePw',
@@ -2685,6 +2701,7 @@ async function submitVisitLog() {
     showAlert(alertBox, isFirst ? t('logSuccessFirst') : (fbSent ? t('logSuccessAll') : t('logSuccessNoForm')), 'success');
     resetLogForm();
     updateFeedbackCard(isFirst || !fbSent);
+    if (isFirst) openFirstVisitModal();   // the long first-visit form must not be missed
     loadVisitHistory();
   } catch(e) {
     console.error(e);
@@ -2818,6 +2835,21 @@ function updateFeedbackCard(justLogged) {
     setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
   }
 }
+
+// First-visit pop-up: shown right after a first visit is saved (a real link, so
+// phones and pop-up blockers always let the volunteer open the Google Form).
+function openFirstVisitModal() {
+  const m = document.getElementById('fv-modal'); if (!m) return;
+  document.getElementById('fv-modal-go').href = FORM_FIRST_VISIT;
+  m.classList.add('open');
+  setTimeout(() => { const go = document.getElementById('fv-modal-go'); if (go) go.focus(); }, 50);
+}
+function closeFirstVisitModal() {
+  const m = document.getElementById('fv-modal'); if (m) m.classList.remove('open');
+  const card = document.getElementById('feedback-card');
+  if (card && card.style.display !== 'none') card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('fv-modal'); if (m && m.classList.contains('open')) closeFirstVisitModal(); } });
 
 function markFeedbackOpened(kind) {
   const patch = { [`opened_${kind}`]: localDateKey() };
@@ -3710,5 +3742,15 @@ window.addEventListener('unhandledrejection', e => {
 // Initial render (login screen language + training cards)
 applyTranslations();
 </script>
+<!-- FIRST-VISIT POP-UP (20 Dec 2026): opens after a first visit is saved -->
+<div class="fv-modal" id="fv-modal" role="dialog" aria-modal="true" aria-labelledby="fv-modal-title" onclick="if(event.target===this)closeFirstVisitModal()">
+  <div class="fv-modal-box">
+    <div class="fv-modal-icon">&#127775;</div>
+    <h3 class="fv-modal-title" id="fv-modal-title">Welcome — one last step</h3>
+    <p class="fv-modal-text" id="fv-modal-text">Your first visit is saved. Because this was your first visit, please complete the first-visit form now. It tells us more about you and your experience.</p>
+    <a class="btn btn-gold fv-modal-go" id="fv-modal-go" href="https://forms.gle/45G7G84wNERoETx9A" target="_blank" rel="noopener" onclick="markFeedbackOpened('first');closeFirstVisitModal()">Open the first-visit form</a>
+    <button type="button" class="fv-modal-later" id="fv-modal-later" onclick="closeFirstVisitModal()">Later</button>
+  </div>
+</div>
 </body>
 </html>
